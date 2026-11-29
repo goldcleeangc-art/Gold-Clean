@@ -141,6 +141,7 @@ export default function AdminPage() {
     seoDescription: '',
     seoKeywords: '',
     tieredPricing: [] as ProductTierOffer[],
+    featuredPriority: null,
     isWhiteFriday: false,
     isWhiteFridayPinned: false,
     whiteFridayPrice: 0,
@@ -505,11 +506,18 @@ export default function AdminPage() {
     e.preventDefault();
     try {
       const isWf = Boolean(productForm.isWhiteFriday);
+      const parsedPriority =
+        productForm.featuredPriority !== null &&
+        productForm.featuredPriority !== undefined &&
+        Number(productForm.featuredPriority) > 0
+          ? Math.floor(Number(productForm.featuredPriority))
+          : null;
       const payload: any = {
         ...productForm,
         code: productForm.code?.trim() || '',
         price: Number(productForm.price),
         isAvailable: Boolean(productForm.isAvailable),
+        featuredPriority: parsedPriority,
         isWhiteFriday: isWf,
         isWhiteFridayPinned: isWf ? Boolean(productForm.isWhiteFridayPinned) : false,
         whiteFridayPrice: isWf
@@ -545,6 +553,7 @@ export default function AdminPage() {
         seoDescription: '',
         seoKeywords: '',
         tieredPricing: [],
+        featuredPriority: null,
         isWhiteFriday: false,
         isWhiteFridayPinned: false,
         whiteFridayPrice: 0,
@@ -572,6 +581,10 @@ export default function AdminPage() {
       seoDescription: prod.seoDescription || '',
       seoKeywords: prod.seoKeywords || '',
       tieredPricing: prod.tieredPricing || [],
+      featuredPriority:
+        typeof prod.featuredPriority === 'number' && prod.featuredPriority > 0
+          ? prod.featuredPriority
+          : null,
       isWhiteFriday: Boolean(prod.isWhiteFriday),
       isWhiteFridayPinned: Boolean(prod.isWhiteFridayPinned),
       whiteFridayPrice: prod.whiteFridayPrice || prod.price,

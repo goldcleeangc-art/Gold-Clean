@@ -39,6 +39,8 @@ export interface Product {
   seoTitle?: string;
   seoDescription?: string;
   seoKeywords?: string;
+  // Featured section display priority (1 = first, null/undefined = default)
+  featuredPriority?: number | null;
   // White Friday attributes
   isWhiteFriday?: boolean;
   isWhiteFridayPinned?: boolean;

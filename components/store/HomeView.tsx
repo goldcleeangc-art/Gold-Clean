@@ -131,10 +131,14 @@ export default function HomeView({
     return () => clearInterval(interval);
   }, [whiteFridaySettings?.endDate]);
 
-  // Featured products subset: White Friday products appear first before regular products!
+  // Featured products subset: explicit featuredPriority comes first (1, 2, 3...), then White Friday, then regular products
   const featuredProducts = React.useMemo(() => {
     return [...products]
       .sort((a, b) => {
+        const aPrio = typeof a.featuredPriority === 'number' && a.featuredPriority > 0 ? a.featuredPriority : Number.POSITIVE_INFINITY;
+        const bPrio = typeof b.featuredPriority === 'number' && b.featuredPriority > 0 ? b.featuredPriority : Number.POSITIVE_INFINITY;
+        if (aPrio !== bPrio) return aPrio - bPrio;
+
         const aWf = Boolean(a.isWhiteFriday);
         const bWf = Boolean(b.isWhiteFriday);
         if (aWf && !bWf) return -1;
