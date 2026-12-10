@@ -280,7 +280,7 @@ export default function ProductDetailView({
 
             <Link
               href="/?tab=cart"
-              className="relative p-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm shadow-blue-600/30 flex items-center gap-2 transition-all hover:scale-102"
+              className="relative p-2.5 bg-[#111827] hover:bg-amber-600 text-white rounded-xl shadow-sm flex items-center gap-2 transition-all hover:scale-102"
               title="سلة التسوق"
             >
               <ShoppingCart className="w-4 h-4" />
@@ -300,12 +300,12 @@ export default function ProductDetailView({
         
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-2 text-xs text-slate-400 mb-6 flex-wrap">
-          <Link href="/" className="hover:text-blue-600 transition-colors flex items-center gap-1 font-medium">
+          <Link href="/" className="hover:text-amber-600 transition-colors flex items-center gap-1 font-medium">
             <Home className="w-3.5 h-3.5" />
             <span>الرئيسية</span>
           </Link>
           <ChevronLeft className="w-3.5 h-3.5 text-slate-300" />
-          <Link href="/?tab=products" className="hover:text-blue-600 transition-colors font-medium">
+          <Link href="/?tab=products" className="hover:text-amber-600 transition-colors font-medium">
             المنتجات
           </Link>
           <ChevronLeft className="w-3.5 h-3.5 text-slate-300" />
@@ -364,7 +364,7 @@ export default function ProductDetailView({
                 
                 {/* Category & Rating */}
                 <div className="flex items-center justify-between gap-3 mb-3">
-                  <span className="text-xs font-extrabold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg border border-blue-100">
+                  <span className="text-xs font-extrabold text-amber-800 bg-amber-50 px-3 py-1 rounded-lg border border-amber-200">
                     {categoryName}
                   </span>
 
@@ -405,7 +405,7 @@ export default function ProductDetailView({
                     </>
                   ) : (
                     <>
-                      <span className="text-3xl sm:text-4xl font-black text-blue-600">
+                      <span className="text-3xl sm:text-4xl font-black text-slate-900 font-mono tabular-nums">
                         {currentProduct.price.toFixed(2)}
                       </span>
                       <span className="text-base font-bold text-slate-500">
@@ -476,10 +476,10 @@ export default function ProductDetailView({
                   <button
                     onClick={handleAddToCart}
                     disabled={!currentProduct.isAvailable}
-                    className={`flex-1 py-4 px-6 rounded-2xl font-bold text-sm flex items-center justify-center gap-2.5 transition-all shadow-md cursor-pointer outline-none focus:ring-4 focus:ring-blue-100
+                    className={`flex-1 py-4 px-6 rounded-2xl font-bold text-sm flex items-center justify-center gap-2.5 transition-all shadow-md cursor-pointer outline-none focus:ring-4 focus:ring-amber-200
                       ${!currentProduct.isAvailable 
                         ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none' 
-                        : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-600/30 active:scale-[0.99]'}`}
+                        : 'bg-[#111827] hover:bg-amber-600 text-white shadow-slate-900/15 hover:shadow-lg hover:shadow-amber-500/20 active:scale-[0.99]'}`}
                   >
                     <ShoppingBag className="w-5 h-5" />
                     <span>{!currentProduct.isAvailable ? 'المنتج غير متوفر حالياً' : 'إضافة إلى سلة المشتريات'}</span>
@@ -583,7 +583,7 @@ export default function ProductDetailView({
 
               <Link
                 href="/?tab=products"
-                className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors"
+                className="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 transition-colors"
               >
                 <span>عرض الكل</span>
                 <ChevronLeft className="w-4 h-4" />
@@ -611,7 +611,7 @@ export default function ProductDetailView({
                       )}
                     </div>
 
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 mb-1 group-hover:text-blue-600 transition-colors line-clamp-1">
+                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 mb-1 group-hover:text-amber-600 transition-colors line-clamp-1">
                       {rel.name}
                     </h4>
                     <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed mb-3">
@@ -620,10 +620,10 @@ export default function ProductDetailView({
                   </div>
 
                   <div className="pt-2 border-t border-slate-50 flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-blue-600">
-                      {rel.price.toFixed(2)} <span className="text-[10px] font-normal text-slate-500">جنيه</span>
+                    <span className="text-sm font-extrabold text-slate-900 font-mono tabular-nums">
+                      {rel.price.toFixed(2)} <span className="text-[10px] font-normal text-slate-500 font-sans">جنيه</span>
                     </span>
-                    <span className="text-[11px] font-bold text-slate-500 group-hover:text-blue-600 transition-colors">
+                    <span className="text-[11px] font-bold text-slate-500 group-hover:text-amber-600 transition-colors">
                       التفاصيل ←
                     </span>
                   </div>
@@ -639,15 +639,15 @@ export default function ProductDetailView({
       <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 flex items-center gap-3 md:hidden z-40 shadow-lg">
         <div className="text-right">
           <div className="text-[10px] text-slate-400">السعر النهائي:</div>
-          <div className="text-base font-black text-blue-600 leading-none">
-            {(currentProduct.price * quantity).toFixed(2)} <span className="text-[10px] font-normal">جنيه</span>
+          <div className="text-base font-black text-amber-600 leading-none font-mono tabular-nums">
+            {(currentProduct.price * quantity).toFixed(2)} <span className="text-[10px] font-normal font-sans">جنيه</span>
           </div>
         </div>
 
         <button
           onClick={handleAddToCart}
           disabled={!currentProduct.isAvailable}
-          className="flex-1 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
+          className="flex-1 py-3 px-4 bg-[#111827] hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
         >
           <ShoppingBag className="w-4 h-4" />
           <span>أضف للسلة</span>

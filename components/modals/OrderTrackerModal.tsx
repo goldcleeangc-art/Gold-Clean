@@ -56,7 +56,7 @@ export default function OrderTrackerModal({
           <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-100">
             <div>
               <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-blue-600" />
+                <ShoppingBag className="w-5 h-5 text-amber-600" />
                 <span>صفحة طلباتي ومشترياتي</span>
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">تتبع وإدارة كافة طلباتك السابقة والحالية في Gold Clean</p>
@@ -72,7 +72,7 @@ export default function OrderTrackerModal({
           {/* Body */}
           {userOrders.length === 0 && !isTrackingLoading ? (
             <div className="py-12 text-center max-w-md mx-auto space-y-5">
-              <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 bg-amber-50 text-amber-600 border border-amber-100 rounded-full flex items-center justify-center mx-auto">
                 <ShoppingBag className="w-8 h-8" />
               </div>
               <div className="space-y-2">
@@ -83,7 +83,7 @@ export default function OrderTrackerModal({
               </div>
               <button 
                 onClick={onGoToProducts}
-                className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs transition-transform hover:scale-102 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-2 bg-[#111827] hover:bg-amber-600 text-white font-bold py-2.5 px-6 rounded-xl text-xs transition-all hover:scale-102 cursor-pointer shadow-xs"
               >
                 <span>تصفح المنتجات والتسوق الآن</span>
               </button>
@@ -97,7 +97,7 @@ export default function OrderTrackerModal({
                     id: 'active', 
                     label: 'الطلبات النشطة', 
                     count: userOrders.filter(o => o.status === 'pending' || o.status === 'preparing' || o.status === 'shipping').length,
-                    activeBg: 'bg-blue-600 text-white shadow-sm',
+                    activeBg: 'bg-[#111827] text-white shadow-sm',
                     inactiveBg: 'hover:text-slate-900 hover:bg-white/50'
                   },
                   { 
@@ -170,7 +170,7 @@ export default function OrderTrackerModal({
                       return (
                         <div 
                           key={order.id} 
-                          className="p-4 rounded-2xl bg-white border border-slate-150 shadow-sm hover:shadow-md transition-shadow duration-200 space-y-3"
+                          className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow duration-200 space-y-3"
                         >
                           {/* Card Header & Status */}
                           <div className="flex justify-between items-center pb-2.5 border-b border-slate-100 text-xs">
@@ -221,7 +221,7 @@ export default function OrderTrackerModal({
                                   ? (order.shippingCost === 0 ? 'شامل الشحن (شحن مجاني 🎁)' : `شامل الشحن (${order.shippingCost.toFixed(2)} ج)`) 
                                   : 'إجمالي الحساب (COD)'}
                               </span>
-                              <span className="text-sm font-black text-blue-600 font-mono inline-block mt-1">{order.totalPrice.toFixed(2)} جنيه</span>
+                              <span className="text-sm font-black text-amber-600 font-mono tabular-nums inline-block mt-1">{order.totalPrice.toFixed(2)} جنيه</span>
                             </div>
                           </div>
 

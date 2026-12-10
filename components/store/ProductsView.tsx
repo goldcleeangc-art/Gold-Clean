@@ -662,7 +662,7 @@ export default function ProductsView({
 
                         {/* Category Tag Top Left */}
                         {categoryObj && (
-                          <span className="absolute top-2.5 left-2.5 z-10 bg-white/90 backdrop-blur-xs text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg border border-slate-150">
+                          <span className="absolute top-2.5 left-2.5 z-10 bg-white/90 backdrop-blur-xs text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg border border-slate-200/80">
                             {categoryObj.name}
                           </span>
                         )}

@@ -98,7 +98,7 @@ export default function CheckoutModal({
 
           {successOrder ? (
             <div className="text-center py-6 space-y-4">
-              <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2 animate-bounce">
+              <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto mb-2">
                 <CheckCircle className="w-8 h-8" />
               </div>
               <div>
@@ -108,7 +108,7 @@ export default function CheckoutModal({
 
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-right space-y-2.5 text-xs">
                 <div className="flex justify-between items-center">
-                  <p><strong>رقم المرجع للطلب:</strong> <span className="font-mono text-blue-600 text-sm font-bold">{successOrder.id}</span></p>
+                  <p><strong>رقم المرجع للطلب:</strong> <span className="font-mono text-amber-700 text-sm font-bold">{successOrder.id}</span></p>
                   <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">معتمد ومؤكد</span>
                 </div>
 
@@ -203,7 +203,7 @@ export default function CheckoutModal({
                   value={checkoutForm.name}
                   onChange={(e) => setCheckoutForm({ ...checkoutForm, name: e.target.value })}
                   placeholder="محمد أحمد علي..."
-                  className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-amber-500 outline-none"
                 />
               </div>
 
@@ -244,7 +244,7 @@ export default function CheckoutModal({
                   <button
                     type="button"
                     onClick={() => setIsShippingRatesOpen(!isShippingRatesOpen)}
-                    className="text-[10px] text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Info className="w-3 h-3" />
                     <span>{isShippingRatesOpen ? 'إخفاء جدول المناطق' : 'جدول أسعار ومناطق الشحن'}</span>
@@ -254,7 +254,7 @@ export default function CheckoutModal({
                   required
                   value={checkoutForm.city}
                   onChange={(e) => setCheckoutForm({ ...checkoutForm, city: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none font-medium text-slate-800 cursor-pointer"
+                  className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-amber-500 outline-none font-medium text-slate-800 cursor-pointer"
                 >
                   <option value="">-- اضغط هنا لاختيار المحافظة لتحديد تكلفة الشحن --</option>
                   {SHIPPING_ZONES.map((zone) => (
@@ -311,7 +311,7 @@ export default function CheckoutModal({
                   value={checkoutForm.address}
                   onChange={(e) => setCheckoutForm({ ...checkoutForm, address: e.target.value })}
                   placeholder="اسم المنطقة/الحي، اسم الشارع، رقم العمارة، رقم الشقة"
-                  className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-amber-500 outline-none"
                 />
               </div>
 
@@ -322,7 +322,7 @@ export default function CheckoutModal({
                   onChange={(e) => setCheckoutForm({ ...checkoutForm, notes: e.target.value })}
                   placeholder="يرجى الاتصال قبل الوصول بنصف ساعة لتجهيز المبلغ كاش..."
                   rows={2}
-                  className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-blue-500 outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-amber-500 outline-none"
                 />
               </div>
 
@@ -377,7 +377,7 @@ export default function CheckoutModal({
                     <span className="font-extrabold text-slate-900 block text-xs">الإجمالي المطلوب دفعه:</span>
                     <span className="text-[10px] text-slate-400 font-medium">نقداً عند الاستلام للمنزل (COD)</span>
                   </div>
-                  <span className="text-base font-black text-blue-700 font-mono">
+                  <span className="text-base font-black text-amber-600 font-mono tabular-nums">
                     {checkoutGrandTotal.toFixed(2)} جنيه
                   </span>
                 </div>
@@ -386,7 +386,7 @@ export default function CheckoutModal({
               <button 
                 type="submit"
                 disabled={orderInProgress}
-                className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                className="w-full py-3.5 rounded-xl bg-[#111827] hover:bg-amber-600 text-white font-bold transition-colors cursor-pointer shadow-xs disabled:opacity-50"
               >
                 {orderInProgress ? 'يرجى الانتظار جاري إرسال الطلب...' : `تأكيد الطلب بمبلغ ${checkoutGrandTotal.toFixed(2)} جنيه`}
               </button>

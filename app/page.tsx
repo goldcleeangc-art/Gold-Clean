@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check } from 'lucide-react';
 import { Product } from '../lib/types/store';
@@ -73,6 +73,11 @@ export default function StorePage() {
     isProductDetailsOpen,
     setIsProductDetailsOpen
   });
+
+  // Scroll smoothly to top when switching store tabs
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentTab]);
 
   // 3. Simple UI Helpers
   const handleCopyLink = (productId: string) => {

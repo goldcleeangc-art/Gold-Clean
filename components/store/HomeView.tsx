@@ -356,7 +356,7 @@ export default function HomeView({
               {/* Text & Badge */}
               <div className="flex-1 min-w-0">
                 <div className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500/20 via-amber-400/30 to-amber-500/20 border border-amber-400/50 text-amber-300 px-3.5 py-1 rounded-full text-xs font-black shadow-xs mb-3">
-                  <Flame className="w-4 h-4 text-amber-400 animate-bounce" />
+                  <Flame className="w-4 h-4 text-amber-400" />
                   <span>{whiteFridaySettings?.badgeText || 'إعلان عروض الجمعة البيضاء 🔥'}</span>
                 </div>
 
@@ -521,7 +521,7 @@ export default function HomeView({
                     <div className="flex items-start justify-between gap-1.5 mb-2 relative z-10">
                       <div className="flex items-center gap-1 flex-wrap">
                         <span className="bg-rose-600 text-white text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-xl shadow-xs flex items-center gap-1">
-                          <Flame className="w-3 h-3 text-amber-300 animate-bounce" />
+                          <Flame className="w-3 h-3 text-amber-300" />
                           <span>{offer.discountPct > 0 ? `-${offer.discountPct}%` : 'تخفيض'}</span>
                         </span>
                         {offer.product.isWhiteFridayPinned && (
@@ -609,7 +609,7 @@ export default function HomeView({
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 mb-8">
               <div>
                 <div className="inline-flex items-center gap-2 bg-rose-100/80 text-rose-700 px-3 py-1 rounded-full text-xs font-black mb-2 border border-rose-200">
-                  <Flame className="w-4 h-4 text-rose-600 animate-bounce" />
+                  <Flame className="w-4 h-4 text-rose-600" />
                   <span>أقوى باقات التوفير والتخفيضات الحصرية 🔥</span>
                 </div>
                 <h2 className="text-xl sm:text-3xl font-black text-[#111827]">

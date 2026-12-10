@@ -210,7 +210,7 @@ export default function WhiteFridayView({
               <span className="text-amber-500 font-bold text-lg">:</span>
 
               <div className="flex flex-col items-center bg-slate-950/80 border border-amber-500/40 rounded-2xl w-14 sm:w-16 py-2">
-                <span className="text-xl sm:text-2xl font-black text-rose-400 animate-pulse">{String(timeLeft.seconds).padStart(2, '0')}</span>
+                <span className="text-xl sm:text-2xl font-black text-rose-400 tabular-nums">{String(timeLeft.seconds).padStart(2, '0')}</span>
                 <span className="text-[10px] text-slate-400 font-sans font-bold">ثانية</span>
               </div>
             </div>
@@ -345,7 +345,7 @@ export default function WhiteFridayView({
                   <div className="flex items-start justify-between gap-1.5 mb-2.5 relative z-10">
                     <div className="flex items-center gap-1 flex-wrap">
                       <span className="bg-gradient-to-r from-rose-600 to-rose-700 text-white text-[10px] sm:text-xs font-black px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-xl shadow-md flex items-center gap-1">
-                        <Flame className="w-3 h-3 text-amber-300 animate-bounce" />
+                        <Flame className="w-3 h-3 text-amber-300" />
                         <span>{offer.discountPct > 0 ? `-${offer.discountPct}%` : 'عرض حصري'}</span>
                       </span>
                       {offer.product.isWhiteFridayPinned && (

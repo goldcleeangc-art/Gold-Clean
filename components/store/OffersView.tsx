@@ -160,7 +160,7 @@ export default function OffersView({
             <div className="max-w-2xl text-right">
               {/* Eyebrow */}
               <div className="inline-flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-1.5 rounded-full text-xs font-black mb-4 shadow-2xs">
-                <Flame className="w-4 h-4 text-rose-600 animate-bounce" />
+                <Flame className="w-4 h-4 text-rose-600" />
                 <span>عروض وتخفيضات المصنع الحصرية 🔥</span>
               </div>
 
@@ -176,15 +176,15 @@ export default function OffersView({
 
               {/* Trust Indicators Pill Row */}
               <div className="flex flex-wrap items-center gap-3 pt-5 mt-5 border-t border-slate-100 text-[11px] font-bold text-slate-700">
-                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-150">
+                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                   <span>توفير حقيقي من سعر المصنع</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-150">
+                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80">
                   <Truck className="w-3.5 h-3.5 text-blue-600" />
                   <span>شحن مجاني على باقات مختارة</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-150">
+                <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80">
                   <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
                   <span>معاينة المنتجات قبل الدفع</span>
                 </div>

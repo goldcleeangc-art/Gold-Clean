@@ -121,8 +121,8 @@ export default function ProductDetailsModal({
                   </span>
                 </div>
               ) : (
-                <div className="text-xl font-black text-blue-600">
-                  {product.price.toFixed(2)} <span className="text-sm font-normal text-slate-500">جنيه</span>
+                <div className="text-xl font-black text-slate-900 font-mono tabular-nums">
+                  {product.price.toFixed(2)} <span className="text-sm font-normal text-slate-500 font-sans">جنيه</span>
                 </div>
               )}
             </div>
@@ -233,10 +233,10 @@ export default function ProductDetailsModal({
           <button
             disabled={!product.isAvailable}
             onClick={(e) => onAddToCart(product, e, selectedQuantity)}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-sm transition-all focus:ring-4 focus:ring-blue-100 outline-none cursor-pointer
+            className={`flex-1 flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-sm transition-all focus:ring-4 focus:ring-amber-200 outline-none cursor-pointer
               ${!product.isAvailable 
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' 
-                : 'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20'}`}
+                : 'bg-[#111827] hover:bg-amber-600 text-white shadow-md shadow-slate-900/15 hover:shadow-amber-500/20'}`}
           >
             <ShoppingCart className="w-5 h-5" />
             <span>
