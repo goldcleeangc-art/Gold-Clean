@@ -24,6 +24,7 @@ import {
   Eye,
   ArrowLeft,
   Percent,
+  CheckCircle2,
   ExternalLink
 } from 'lucide-react';
 import { Category, Offer, Product, WhiteFridaySettings } from '../../lib/types/store';
