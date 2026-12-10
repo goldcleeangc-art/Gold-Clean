@@ -19,7 +19,8 @@ import {
   Clock,
   User,
   LogOut,
-  ChevronDown
+  ChevronDown,
+  ExternalLink
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -121,7 +122,7 @@ export default function Navbar({
 
             <div className="flex items-center justify-center gap-2 mx-auto sm:mx-0 min-w-0 overflow-hidden">
               <span className="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 shrink-0">
-                <Sparkles className="w-3 h-3 text-amber-400 animate-pulse" />
+                <Sparkles className="w-3 h-3 text-amber-400" />
                 <span>عروض حصرية</span>
               </span>
               <span className="text-slate-200 font-semibold truncate">
@@ -163,7 +164,6 @@ export default function Navbar({
             >
               <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-500 via-amber-600 to-yellow-600 flex items-center justify-center text-white font-extrabold text-base shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300 border border-amber-300/40 shrink-0">
                 <span className="font-sans font-black tracking-tighter">G</span>
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-200 rounded-full blur-[1px] opacity-75 animate-ping" />
               </div>
               <div className="flex flex-col shrink-0">
                 <div className="flex items-baseline gap-1">
@@ -225,7 +225,7 @@ export default function Navbar({
                   : 'text-slate-700 hover:text-amber-600 hover:bg-amber-50/70'
               }`}
             >
-              <Flame className="w-3.5 h-3.5 text-amber-500 animate-pulse shrink-0" />
+              <Flame className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>الجمعة البيضاء</span>
               <span className="bg-amber-500 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full shadow-2xs shrink-0 hidden 2xl:inline-block">
                 خصم 🔥
@@ -259,21 +259,16 @@ export default function Navbar({
               )}
             </button>
 
-            <button 
+            <a 
               id="nav-about-btn"
-              onClick={() => { 
-                setCurrentTab('about'); 
-                setIsMerchantOpen?.(false); 
-                window.open('https://portfolio.g-c.store', '_blank', 'noopener,noreferrer'); 
-              }} 
-              className={`hidden xl:inline-block px-1.5 xl:px-2 py-1.5 rounded-xl transition-all cursor-pointer outline-none focus:outline-none relative whitespace-nowrap shrink-0 text-[11px] xl:text-xs font-semibold ${
-                currentTab === 'about' && !isMerchantOpen 
-                  ? 'text-amber-600 font-bold bg-amber-50/80' 
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+              href="https://portfolio.g-c.store"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden xl:inline-flex items-center gap-1 px-1.5 xl:px-2 py-1.5 rounded-xl transition-all cursor-pointer outline-none focus:outline-none relative whitespace-nowrap shrink-0 text-[11px] xl:text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50"
             >
-              عن الشركة
-            </button>
+              <span>عن الشركة</span>
+              <ExternalLink className="w-3 h-3 text-slate-400" />
+            </a>
 
             <button 
               id="nav-complaints-btn"
@@ -326,19 +321,19 @@ export default function Navbar({
                     className="absolute left-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50 text-right text-xs"
                     dir="rtl"
                   >
-                    <button
-                      onClick={() => {
-                        setMoreMenuOpen(false);
-                        setCurrentTab('about');
-                        window.open('https://portfolio.g-c.store', '_blank', 'noopener,noreferrer');
-                      }}
+                    <a
+                      href="https://portfolio.g-c.store"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMoreMenuOpen(false)}
                       className="w-full text-right px-4 py-2 hover:bg-amber-50 text-slate-700 hover:text-amber-600 font-semibold flex items-center justify-between"
                     >
                       <span className="flex items-center gap-2">
                         <Info className="w-4 h-4 text-slate-400" />
                         <span>عن الشركة ومصنعنا</span>
                       </span>
-                    </button>
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    </a>
 
                     <button
                       onClick={() => {
@@ -550,7 +545,7 @@ export default function Navbar({
                   }`}
                 >
                   <span className="flex items-center gap-2">
-                    <Flame className="w-4 h-4 text-amber-500 animate-pulse" />
+                    <Flame className="w-4 h-4 text-amber-500" />
                     <span>عروض الجمعة البيضاء</span>
                   </span>
                   <span className="bg-amber-500 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded-full">خصم خاص 🔥</span>
@@ -569,21 +564,19 @@ export default function Navbar({
                   <span className="bg-rose-500 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full">خصومات</span>
                 </button>
 
-                <button 
-                  onClick={() => {
-                    handleNavClick('about');
-                    window.open('https://portfolio.g-c.store', '_blank', 'noopener,noreferrer');
-                  }}
-                  className={`w-full text-right py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-between ${
-                    currentTab === 'about' ? 'bg-amber-50 text-amber-600' : 'text-slate-700 hover:bg-slate-50'
-                  }`}
+                <a 
+                  href="https://portfolio.g-c.store"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full text-right py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-between text-slate-700 hover:bg-slate-50"
                 >
                   <span className="flex items-center gap-2">
                     <Info className="w-4 h-4 text-slate-500" />
                     <span>عن الشركة ومصنعنا</span>
                   </span>
-                  <span>&larr;</span>
-                </button>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                </a>
 
                 <button 
                   onClick={() => handleNavClick('complaints')}

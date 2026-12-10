@@ -24,9 +24,7 @@ import {
   Eye,
   ArrowLeft,
   Percent,
-  CheckCircle2,
-  Code,
-  Mail
+  ExternalLink
 } from 'lucide-react';
 import { Category, Offer, Product, WhiteFridaySettings } from '../../lib/types/store';
 import { getDecomposedProductOffers, DecomposedOffer } from '../../lib/pricing';
@@ -155,7 +153,7 @@ export default function HomeView({
   }, [products]);
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#F8FAFC] relative pb-20 md:pb-12 w-full min-w-0" dir="rtl" id="home-view">
+    <div className="flex-1 bg-[#F8FAFC] relative pb-8 w-full min-w-0" dir="rtl" id="home-view">
       
       {/* 1. HERO SECTION */}
       <section className="relative bg-white pt-8 sm:pt-12 md:pt-16 pb-14 md:pb-20 border-b border-slate-200/80 overflow-hidden shrink-0 w-full min-w-0">
@@ -170,7 +168,7 @@ export default function HomeView({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
             
             {/* Right Column: Arabic Text Content & CTAs */}
-            <div className="lg:col-span-7 flex flex-col justify-center text-center lg:text-right order-2 lg:order-1 min-w-0">
+            <div className="lg:col-span-7 flex flex-col justify-center text-center lg:text-right order-1 min-w-0">
               {/* Eyebrow Badge */}
               <motion.div 
                 initial={{ opacity: 0, y: -10 }}
@@ -178,7 +176,7 @@ export default function HomeView({
                 transition={{ duration: 0.5 }}
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-50 via-amber-100/70 to-amber-50 border border-amber-200/90 text-amber-900 px-4 py-1.5 rounded-full text-xs font-black tracking-wide mb-5 sm:mb-6 shadow-2xs self-center lg:self-start max-w-full"
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-600 animate-pulse shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span className="truncate">النظافة اللي تستاهليها.. جودة ذهبية وفخامة تدوم ✨</span>
               </motion.div>
               
@@ -227,20 +225,20 @@ export default function HomeView({
                   onClick={() => setCurrentTab('offers')}
                   className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl text-xs sm:text-sm font-bold shadow-xs transition-all duration-300 hover:scale-[1.02] cursor-pointer inline-flex items-center justify-center gap-2 shrink-0"
                 >
-                  <Flame className="w-4 h-4 text-rose-600 animate-bounce" />
+                  <Flame className="w-4 h-4 text-rose-600" />
                   <span>عروض وباقات التوفير</span>
                 </button>
 
-                <button 
-                  onClick={() => {
-                    setCurrentTab('about');
-                    window.open('https://portfolio.g-c.store', '_blank', 'noopener,noreferrer');
-                  }}
+                <a 
+                  href="https://portfolio.g-c.store"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all hover:border-slate-300 cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
                 >
                   <Info className="w-4 h-4 text-slate-500" />
                   <span>تعرّف على مصنعنا</span>
-                </button>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                </a>
               </motion.div>
 
               {/* Value Trust Indicators Row */}
@@ -282,7 +280,7 @@ export default function HomeView({
             </div>
 
             {/* Left Column: Premium Framed Visual */}
-            <div className="lg:col-span-5 order-1 lg:order-2 flex justify-center w-full min-w-0">
+            <div className="lg:col-span-5 order-2 flex justify-center w-full min-w-0">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -297,7 +295,7 @@ export default function HomeView({
                       alt="جولد كلين - GoldClean للمنظفات الفاخرة" 
                       onError={() => setHeroImgSrc(FALLBACK_PRODUCT_IMAGE)}
                       referrerPolicy="no-referrer"
-                      className="w-full h-auto max-h-[460px] sm:max-h-[500px] object-contain rounded-2xl transition-transform duration-500 group-hover:scale-[1.01]"
+                      className="w-full h-auto max-h-[320px] sm:max-h-[420px] lg:max-h-[500px] object-contain rounded-2xl transition-transform duration-500 group-hover:scale-[1.01]"
                     />
                   </div>
 
@@ -375,21 +373,21 @@ export default function HomeView({
                 {/* Mini countdown */}
                 <div className="flex items-center gap-1.5 font-mono text-center bg-slate-900/90 border border-amber-500/30 px-3 py-2 rounded-2xl shrink-0">
                   <div className="flex flex-col items-center">
-                    <span className="text-sm sm:text-base font-black text-amber-400 font-mono">
+                    <span className="text-sm sm:text-base font-black text-amber-400 font-mono tabular-nums">
                       {String(wfTimeLeft.hours).padStart(2, '0')}
                     </span>
                     <span className="text-[9px] text-slate-400 font-sans">ساعة</span>
                   </div>
                   <span className="text-amber-500 font-bold">:</span>
                   <div className="flex flex-col items-center">
-                    <span className="text-sm sm:text-base font-black text-amber-400 font-mono">
+                    <span className="text-sm sm:text-base font-black text-amber-400 font-mono tabular-nums">
                       {String(wfTimeLeft.minutes).padStart(2, '0')}
                     </span>
                     <span className="text-[9px] text-slate-400 font-sans">دقيقة</span>
                   </div>
                   <span className="text-amber-500 font-bold">:</span>
                   <div className="flex flex-col items-center">
-                    <span className="text-sm sm:text-base font-black text-rose-400 font-mono animate-pulse">
+                    <span className="text-sm sm:text-base font-black text-rose-400 font-mono tabular-nums">
                       {String(wfTimeLeft.seconds).padStart(2, '0')}
                     </span>
                     <span className="text-[9px] text-slate-400 font-sans">ثانية</span>
@@ -738,7 +736,7 @@ export default function HomeView({
                       </p>
                       
                       {/* Mini Items Checklist */}
-                      <div className="text-[11px] text-slate-700 bg-slate-50/90 p-3 rounded-2xl border border-slate-150/80 mb-4 space-y-1.5">
+                      <div className="text-[11px] text-slate-700 bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80 mb-4 space-y-1.5">
                         <span className="text-[10px] font-bold text-slate-400 block mb-1">محتويات هذه الباقة:</span>
                         {(off.items || []).slice(0, 4).map((it, idx) => (
                           <div key={idx} className="flex justify-between items-center text-[10px] sm:text-[11px]">
@@ -879,7 +877,7 @@ export default function HomeView({
 
                       {/* Category tag */}
                       {categoryObj && (
-                        <span className="absolute top-2.5 left-2.5 z-10 bg-white/90 backdrop-blur-xs text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg border border-slate-150">
+                        <span className="absolute top-2.5 left-2.5 z-10 bg-white/90 backdrop-blur-xs text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-lg border border-slate-200/80">
                           {categoryObj.name}
                         </span>
                       )}
@@ -1095,165 +1093,6 @@ export default function HomeView({
           </div>
         </div>
       </section>
-
-      {/* 7. PREMIUM FOOTER */}
-      <footer className="bg-white border-t border-slate-200/80 pt-12 pb-16 md:pb-8 shrink-0 text-slate-600">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
-            
-            {/* Col 1: Brand Info */}
-            <div className="text-right">
-              <div 
-                className="flex items-center gap-2 cursor-pointer mb-4" 
-                onClick={() => setCurrentTab('home')}
-              >
-                <div className="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-white font-black text-sm shadow-xs font-sans">
-                  G
-                </div>
-                <span className="text-lg font-black tracking-tight text-amber-500 font-sans">
-                  GOLD<span className="text-[#111827]">CLEAN</span>
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed mb-4 font-medium">
-                متجر ومصنع جولد كلين للمنظفات الفاخرة والمعقمات. نقدم أرقى حلول التنظيف المنزلي والصناعي بتركيزات فعالة وأسعار التوفير من المصنع مباشرة.
-              </p>
-              <div className="flex items-center gap-2 text-slate-400 text-xs">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span className="font-semibold text-slate-700">منتجات مرخصة ومطابقة للمواصفات</span>
-              </div>
-            </div>
-
-            {/* Col 2: Quick Links */}
-            <div className="text-right">
-              <h4 className="font-black text-slate-900 text-sm mb-4 border-r-3 border-amber-500 pr-2">
-                روابط سريعة
-              </h4>
-              <ul className="space-y-2 text-xs font-semibold">
-                <li>
-                  <button 
-                    onClick={() => setCurrentTab('home')} 
-                    className="hover:text-amber-600 transition-colors cursor-pointer"
-                  >
-                    الصفحة الرئيسية
-                  </button>
-                </li>
-                <li>
-                  <button 
-                    onClick={() => { setActiveCategory('all'); setCurrentTab('products'); }} 
-                    className="hover:text-amber-600 transition-colors cursor-pointer"
-                  >
-                    تشكيلة المنتجات
-                  </button>
-                </li>
-                <li>
-                  <button 
-                    onClick={() => setCurrentTab('offers')} 
-                    className="hover:text-rose-600 transition-colors cursor-pointer text-rose-600 flex items-center gap-1"
-                  >
-                    <span>باقات وعروض التوفير</span>
-                    <span className="text-[10px]">🔥</span>
-                  </button>
-                </li>
-                <li>
-                  <button 
-                    onClick={() => {
-                      setCurrentTab('about');
-                      window.open('https://portfolio.g-c.store', '_blank', 'noopener,noreferrer');
-                    }} 
-                    className="hover:text-amber-600 transition-colors cursor-pointer"
-                  >
-                    عن المصنع والشركة
-                  </button>
-                </li>
-                <li>
-                  <button 
-                    onClick={() => setCurrentTab('complaints')} 
-                    className="hover:text-amber-600 transition-colors cursor-pointer"
-                  >
-                    الشكاوى والمقترحات
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            {/* Col 3: Product Categories */}
-            <div className="text-right">
-              <h4 className="font-black text-slate-900 text-sm mb-4 border-r-3 border-amber-500 pr-2">
-                فئات المنظفات
-              </h4>
-              <ul className="space-y-2 text-xs font-semibold">
-                {categories.slice(0, 6).map((cat) => (
-                  <li key={cat.id || cat.key}>
-                    <button
-                      onClick={() => { setActiveCategory(cat.key); setCurrentTab('products'); }}
-                      className="hover:text-amber-600 transition-colors cursor-pointer truncate max-w-full text-right"
-                    >
-                      {cat.name}
-                    </button>
-                  </li>
-                ))}
-                {categories.length === 0 && (
-                  <li className="text-slate-400 text-xs">جاري تحميل الفئات...</li>
-                )}
-              </ul>
-            </div>
-
-            {/* Col 4: Trust & Shopping Assurance */}
-            <div className="text-right">
-              <h4 className="font-black text-slate-900 text-sm mb-4 border-r-3 border-amber-500 pr-2">
-                ضمانات التسوق
-              </h4>
-              <div className="space-y-3 text-xs">
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-150">
-                  <p className="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
-                    <Banknote className="w-4 h-4 text-emerald-600" />
-                    <span>الدفع بعد الاستلام والمعاينة</span>
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    لا حاجة لبطاقات ائتمانية، ادفعي نقداً عند وصول المندوب لباب بيتك.
-                  </p>
-                </div>
-
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-150">
-                  <p className="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
-                    <Truck className="w-4 h-4 text-blue-600" />
-                    <span>توصيل سريع وآمن</span>
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    نغطي جميع محافظات جمهورية مصر العربية والدول العربية.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Bottom Copyright & Developer Bar */}
-          <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-right">
-            <p>
-              جميع الحقوق محفوظة © {new Date().getFullYear()} <strong className="text-slate-800">GoldClean - جولد كلين للمنظفات الفاخرة</strong>.
-            </p>
-
-            {/* Developer Credit */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-slate-500 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-full shadow-2xs">
-              <Code className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-              <span>تطوير:</span>
-              <strong className="text-slate-900 font-bold">Jalal Mahmoud</strong>
-              <span className="text-slate-300 mx-1">•</span>
-              <a 
-                href="mailto:jalalmahmoud8000@gmail.com" 
-                className="text-amber-600 hover:text-amber-700 hover:underline flex items-center gap-1 font-mono text-[11px] font-semibold transition-colors"
-                title="تواصل مع المطور عبر البريد الإلكتروني"
-                dir="ltr"
-              >
-                <Mail className="w-3 h-3 text-amber-500 shrink-0" />
-                <span>jalalmahmoud8000@gmail.com</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
-
     </div>
   );
 }

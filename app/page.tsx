@@ -15,6 +15,7 @@ import { useUrlSync } from '../hooks/useUrlSync';
 // Specialized Components
 import Navbar from '../components/layout/Navbar';
 import MobileBottomNav from '../components/layout/MobileBottomNav';
+import Footer from '../components/layout/Footer';
 import HomeView from '../components/store/HomeView';
 import ProductsView from '../components/store/ProductsView';
 import OffersView from '../components/store/OffersView';
@@ -129,10 +130,10 @@ export default function StorePage() {
               initial={{ opacity: 0, y: -20, x: '-50%' }}
               animate={{ opacity: 1, y: 16 }}
               exit={{ opacity: 0, y: -20 }}
-              className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-white border border-slate-200 px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3"
+              className="fixed top-0 left-1/2 -translate-x-1/2 z-50 bg-white border border-amber-200/80 px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3"
               id="toast-added"
             >
-              <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+              <div className="w-5 h-5 rounded-full bg-amber-100 flex items-center justify-center text-amber-700">
                 <Check className="w-3 h-3" />
               </div>
               <div className="text-right">
@@ -164,7 +165,7 @@ export default function StorePage() {
         />
 
         {/* MAIN VIEW */}
-        <main className="flex-1 w-full min-w-0 flex flex-col overflow-hidden relative" id="layout-body">
+        <main className="flex-1 w-full min-w-0 flex flex-col overflow-x-clip relative" id="layout-body">
           {currentTab === 'home' ? (
             <HomeView
               categories={storeData.categories}
@@ -231,6 +232,13 @@ export default function StorePage() {
             />
           )}
         </main>
+
+        {/* SHARED FOOTER */}
+        <Footer
+          categories={storeData.categories}
+          setActiveCategory={setActiveCategory}
+          setCurrentTab={setCurrentTab}
+        />
 
         {/* MOBILE NAV */}
         <MobileBottomNav
