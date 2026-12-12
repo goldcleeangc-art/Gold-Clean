@@ -34,7 +34,7 @@ export default function TieredOfferSelector({
     | { kind: 'single'; quantity: 1; priority: number }
     | { kind: 'tier'; quantity: number; priority: number; tier: ProductTierOffer };
 
-  const orderedOptions: TierSelectorOption[] = [
+  const orderedOptions: TierSelectorOption[] = ([
     { kind: 'single', quantity: 1, priority: normalizePriority(product.singlePackPriority) },
     ...tiers.map((tier) => ({
       kind: 'tier' as const,
@@ -42,7 +42,7 @@ export default function TieredOfferSelector({
       priority: normalizePriority(tier.priority),
       tier
     }))
-  ].sort((a, b) => {
+  ] as TierSelectorOption[]).sort((a, b) => {
     if (a.priority !== b.priority) return a.priority - b.priority;
     return a.quantity - b.quantity;
   });
