@@ -11,6 +11,7 @@ export interface ProductTierOffer {
   price: number;      // إجمالي السعر لهذه الكمية (ج.م)
   badge?: string;     // شارة مميزة (مثلاً: الأكثر طلباً 🔥)
   image?: string;     // صورة مخصصة للباقة (تخزن كنص Base64 أو رابط ويب)
+  priority?: number | null; // أولوية ظهور الباقة داخل المنتج وفي العروض (1 = الأول)
 }
 
 export interface BundleProductItem {
@@ -39,8 +40,10 @@ export interface Product {
   seoTitle?: string;
   seoDescription?: string;
   seoKeywords?: string;
-  // Featured section display priority (1 = first, null/undefined = default)
+  // Featured / Storewide display priority (1 = first, null/undefined = default)
   featuredPriority?: number | null;
+  // Single-pack (quantity = 1) display priority relative to tieredPricing options
+  singlePackPriority?: number | null;
   // White Friday attributes
   isWhiteFriday?: boolean;
   isWhiteFridayPinned?: boolean;

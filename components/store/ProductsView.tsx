@@ -32,6 +32,7 @@ import {
   Flame
 } from 'lucide-react';
 import { Product, Category } from '../../lib/types/store';
+import { compareProductsByPriority } from '../../lib/pricing';
 
 interface ProductsViewProps {
   categories: Category[];
@@ -135,21 +136,8 @@ export default function ProductsView({
   const sortedProducts = useMemo(() => {
     const list = [...filteredProducts];
 
-    const sortByWf = (a: Product, b: Product) => {
-      // 1. Primary sort: Checked White Friday products appear before unchecked products
-      const aWf = Boolean(a.isWhiteFriday);
-      const bWf = Boolean(b.isWhiteFriday);
-      if (aWf && !bWf) return -1;
-      if (!aWf && bWf) return 1;
-
-      // 2. If both are White Friday, pinned products come first
-      const aPinned = Boolean(a.isWhiteFridayPinned);
-      const bPinned = Boolean(b.isWhiteFridayPinned);
-      if (aPinned && !bPinned) return -1;
-      if (!aPinned && bPinned) return 1;
-
-      return 0;
-    };
+    const sortByWf = (a: Product, b: Product) =>
+      compareProductsByPriority(a, b, { whiteFridayFirst: true });
 
     switch (sortBy) {
       case 'price-asc':

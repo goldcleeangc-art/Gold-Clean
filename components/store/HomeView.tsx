@@ -28,7 +28,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { Category, Offer, Product, WhiteFridaySettings } from '../../lib/types/store';
-import { getDecomposedProductOffers, DecomposedOffer } from '../../lib/pricing';
+import { getDecomposedProductOffers, DecomposedOffer, compareProductsByPriority } from '../../lib/pricing';
 
 interface HomeViewProps {
   categories: Category[];
@@ -81,28 +81,15 @@ export default function HomeView({
 }: HomeViewProps) {
   const [heroImgSrc, setHeroImgSrc] = useState(HERO_IMAGE_URL);
 
-  // White Friday products & standalone decomposed bundle offers (pinned products appear first!)
+  // White Friday products & standalone decomposed bundle offers (ordered by featuredPriority, then pinned)
   const whiteFridayProducts = React.useMemo(() => {
     return products
       .filter(p => p.isWhiteFriday === true && p.isAvailable !== false)
-      .sort((a, b) => {
-        const aPinned = Boolean(a.isWhiteFridayPinned);
-        const bPinned = Boolean(b.isWhiteFridayPinned);
-        if (aPinned && !bPinned) return -1;
-        if (!aPinned && bPinned) return 1;
-        return 0;
-      });
+      .sort((a, b) => compareProductsByPriority(a, b));
   }, [products]);
 
   const whiteFridayDecomposedOffers = React.useMemo(() => {
-    const decomposed = getDecomposedProductOffers(whiteFridayProducts);
-    return decomposed.sort((a, b) => {
-      const aPinned = Boolean(a.product.isWhiteFridayPinned);
-      const bPinned = Boolean(b.product.isWhiteFridayPinned);
-      if (aPinned && !bPinned) return -1;
-      if (!aPinned && bPinned) return 1;
-      return 0;
-    });
+    return getDecomposedProductOffers(whiteFridayProducts);
   }, [whiteFridayProducts]);
 
   // Countdown timer for announcement banner
@@ -130,26 +117,10 @@ export default function HomeView({
     return () => clearInterval(interval);
   }, [whiteFridaySettings?.endDate]);
 
-  // Featured products subset: explicit featuredPriority comes first (1, 2, 3...), then White Friday, then regular products
+  // Featured products subset: explicit featuredPriority comes first (1, 2, 3...), then pinned, then White Friday, then regular products
   const featuredProducts = React.useMemo(() => {
     return [...products]
-      .sort((a, b) => {
-        const aPrio = typeof a.featuredPriority === 'number' && a.featuredPriority > 0 ? a.featuredPriority : Number.POSITIVE_INFINITY;
-        const bPrio = typeof b.featuredPriority === 'number' && b.featuredPriority > 0 ? b.featuredPriority : Number.POSITIVE_INFINITY;
-        if (aPrio !== bPrio) return aPrio - bPrio;
-
-        const aWf = Boolean(a.isWhiteFriday);
-        const bWf = Boolean(b.isWhiteFriday);
-        if (aWf && !bWf) return -1;
-        if (!aWf && bWf) return 1;
-
-        const aPinned = Boolean(a.isWhiteFridayPinned);
-        const bPinned = Boolean(b.isWhiteFridayPinned);
-        if (aPinned && !bPinned) return -1;
-        if (!aPinned && bPinned) return 1;
-
-        return 0;
-      })
+      .sort((a, b) => compareProductsByPriority(a, b, { whiteFridayFirst: true }))
       .slice(0, 8);
   }, [products]);
 

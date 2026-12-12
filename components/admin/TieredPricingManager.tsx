@@ -22,6 +22,8 @@ interface TieredPricingManagerProps {
   basePrice: number;
   tiers: ProductTierOffer[];
   onChange: (tiers: ProductTierOffer[]) => void;
+  singlePackPriority?: number | null;
+  onSinglePackPriorityChange?: (priority: number | null) => void;
   accentColor?: 'amber' | 'blue' | 'rose';
 }
 
@@ -29,6 +31,8 @@ export default function TieredPricingManager({
   basePrice,
   tiers = [],
   onChange,
+  singlePackPriority = null,
+  onSinglePackPriorityChange,
   accentColor = 'amber'
 }: TieredPricingManagerProps) {
   const currentBase = Number(basePrice) || 0;
@@ -50,9 +54,15 @@ export default function TieredPricingManager({
         quantity,
         price,
         badge: badge || (quantity === 2 ? 'الأكثر طلباً 🔥' : quantity === 3 ? 'أفضل توفير 👑' : 'عرض خاص ⭐'),
-        image: image || ''
+        image: image || '',
+        priority: null
       }
-    ].sort((a, b) => a.quantity - b.quantity);
+    ].sort((a, b) => {
+      const aPrio = typeof a.priority === 'number' && a.priority > 0 ? a.priority : Number.POSITIVE_INFINITY;
+      const bPrio = typeof b.priority === 'number' && b.priority > 0 ? b.priority : Number.POSITIVE_INFINITY;
+      if (aPrio !== bPrio) return aPrio - bPrio;
+      return a.quantity - b.quantity;
+    });
 
     onChange(updated);
   };
@@ -60,6 +70,12 @@ export default function TieredPricingManager({
   const handleUpdateTier = (index: number, field: keyof ProductTierOffer, value: any) => {
     const updated = tiers.map((t, i) => {
       if (i !== index) return t;
+      if (field === 'priority') {
+        const parsed = value === '' || value === null || value === undefined
+          ? null
+          : Math.max(1, Math.floor(Number(value)));
+        return { ...t, priority: Number.isFinite(parsed as number) ? parsed : null };
+      }
       return {
         ...t,
         [field]: field === 'quantity' || field === 'price' ? Number(value) : value
@@ -171,6 +187,42 @@ export default function TieredPricingManager({
         </div>
       </div>
 
+      {/* 2.5 Single Pack Priority Control (when callback provided) */}
+      {onSinglePackPriorityChange && (
+        <div className="bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <span className="text-xs font-bold text-slate-800 block">
+              أولوية ظهور العبوة الواحدة (1 عبوة) مقارنة بباقات الكميات:
+            </span>
+            <span className="text-[10px] text-slate-500 block mt-0.5">
+              حدد رقماً (1 = الأول، 2 = الثاني...) لتحديد ترتيب ظهور العبوة الواحدة مقابل باقات الـ 2 والـ 3 عبوات، أو اتركه فارغاً للترتيب التلقائي.
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <input
+              type="number"
+              min={1}
+              value={singlePackPriority ?? ''}
+              onChange={(e) => {
+                const val = e.target.value;
+                onSinglePackPriorityChange(val === '' ? null : Math.max(1, Math.floor(Number(val))));
+              }}
+              placeholder="تلقائي"
+              className="w-24 bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs font-mono font-bold text-slate-900 text-center outline-none focus:bg-white focus:border-amber-500"
+            />
+            {singlePackPriority ? (
+              <button
+                type="button"
+                onClick={() => onSinglePackPriorityChange(null)}
+                className="px-2.5 py-2 bg-slate-50 hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-xl text-[10px] font-bold cursor-pointer transition-colors"
+              >
+                إلغاء
+              </button>
+            ) : null}
+          </div>
+        </div>
+      )}
+
       {/* 3. Tiers Cards List */}
       {tiers.length === 0 ? (
         <div className="p-6 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 text-center space-y-2">
@@ -234,7 +286,7 @@ export default function TieredPricingManager({
                 </div>
 
                 {/* Tier Input Fields Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {/* Quantity */}
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
@@ -288,6 +340,21 @@ export default function TieredPricingManager({
                       onChange={(e) => handleUpdateTier(idx, 'badge', e.target.value)}
                       placeholder="مثال: الأكثر طلباً 🔥"
                       className="w-full text-xs font-medium px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-slate-800"
+                    />
+                  </div>
+
+                  {/* Display Priority */}
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      أولوية الظهور (1 = الأول)
+                    </label>
+                    <input 
+                      type="number"
+                      min="1"
+                      value={tier.priority ?? ''}
+                      onChange={(e) => handleUpdateTier(idx, 'priority', e.target.value)}
+                      placeholder="تلقائي"
+                      className="w-full text-xs font-bold font-mono px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/40 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-emerald-950 text-center"
                     />
                   </div>
                 </div>

@@ -21,6 +21,7 @@ export interface ProductFormData {
   seoKeywords: string;
   tieredPricing?: ProductTierOffer[];
   featuredPriority?: number | null;
+  singlePackPriority?: number | null;
   isWhiteFriday?: boolean;
   isWhiteFridayPinned?: boolean;
   whiteFridayPrice?: number;
@@ -230,6 +231,7 @@ export default function AdminProductsTab({
               seoKeywords: '',
               tieredPricing: [],
               featuredPriority: null,
+              singlePackPriority: null,
               isWhiteFriday: false,
               isWhiteFridayPinned: false,
               whiteFridayPrice: 0,
@@ -394,7 +396,7 @@ export default function AdminProductsTab({
                 </span>
               </div>
               <p className="text-[10px] text-emerald-800/80 mt-0.5">
-                أدخل رقماً لتحديد ترتيب الظهور في الصفحة الرئيسية (1 = يظهر أولاً، 2 = ثانياً...) أو اتركه فارغاً للترتيب التلقائي.
+                أدخل رقماً لتحديد ترتيب الظهور في المتجر بالكامل (الرئيسية، الكتالوج، والعروض: 1 = الأول، 2 = الثاني...) أو اتركه فارغاً للترتيب التلقائي.
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -495,6 +497,8 @@ export default function AdminProductsTab({
             basePrice={productForm.price}
             tiers={productForm.tieredPricing || []}
             onChange={(tiers) => setProductForm({ ...productForm, tieredPricing: tiers })}
+            singlePackPriority={productForm.singlePackPriority ?? null}
+            onSinglePackPriorityChange={(prio) => setProductForm({ ...productForm, singlePackPriority: prio })}
           />
 
           <div>

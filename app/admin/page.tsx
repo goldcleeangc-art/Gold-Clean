@@ -142,6 +142,7 @@ export default function AdminPage() {
     seoKeywords: '',
     tieredPricing: [] as ProductTierOffer[],
     featuredPriority: null,
+    singlePackPriority: null,
     isWhiteFriday: false,
     isWhiteFridayPinned: false,
     whiteFridayPrice: 0,
@@ -512,12 +513,19 @@ export default function AdminPage() {
         Number(productForm.featuredPriority) > 0
           ? Math.floor(Number(productForm.featuredPriority))
           : null;
+      const parsedSinglePackPriority =
+        productForm.singlePackPriority !== null &&
+        productForm.singlePackPriority !== undefined &&
+        Number(productForm.singlePackPriority) > 0
+          ? Math.floor(Number(productForm.singlePackPriority))
+          : null;
       const payload: any = {
         ...productForm,
         code: productForm.code?.trim() || '',
         price: Number(productForm.price),
         isAvailable: Boolean(productForm.isAvailable),
         featuredPriority: parsedPriority,
+        singlePackPriority: parsedSinglePackPriority,
         isWhiteFriday: isWf,
         isWhiteFridayPinned: isWf ? Boolean(productForm.isWhiteFridayPinned) : false,
         whiteFridayPrice: isWf
@@ -525,7 +533,14 @@ export default function AdminPage() {
           : null,
         whiteFridayBadge: productForm.whiteFridayBadge?.trim() || 'عرض الجمعة البيضاء 🔥',
         whiteFridayImage: productForm.whiteFridayImage?.trim() || productForm.image || '',
-        tieredPricing: (productForm.tieredPricing || []).filter(t => Number(t.quantity) > 1 && Number(t.price) > 0),
+        tieredPricing: (productForm.tieredPricing || [])
+          .filter(t => Number(t.quantity) > 1 && Number(t.price) > 0)
+          .map(t => ({
+            ...t,
+            priority: t.priority !== null && t.priority !== undefined && Number(t.priority) > 0
+              ? Math.floor(Number(t.priority))
+              : null
+          })),
         rating: editingProduct ? editingProduct.rating : 0,
         reviewsCount: editingProduct ? editingProduct.reviewsCount : 0,
         image: productForm.image || 'https://images.unsplash.com/photo-1563453392212-326f518500b1?auto=format&fit=crop&q=80&w=600'
@@ -554,6 +569,7 @@ export default function AdminPage() {
         seoKeywords: '',
         tieredPricing: [],
         featuredPriority: null,
+        singlePackPriority: null,
         isWhiteFriday: false,
         isWhiteFridayPinned: false,
         whiteFridayPrice: 0,
@@ -584,6 +600,10 @@ export default function AdminPage() {
       featuredPriority:
         typeof prod.featuredPriority === 'number' && prod.featuredPriority > 0
           ? prod.featuredPriority
+          : null,
+      singlePackPriority:
+        typeof prod.singlePackPriority === 'number' && prod.singlePackPriority > 0
+          ? prod.singlePackPriority
           : null,
       isWhiteFriday: Boolean(prod.isWhiteFriday),
       isWhiteFridayPinned: Boolean(prod.isWhiteFridayPinned),

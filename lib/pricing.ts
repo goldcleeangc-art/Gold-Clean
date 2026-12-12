@@ -133,20 +133,76 @@ export interface DecomposedOffer {
   badge?: string;
   isBundle: boolean;
   tier?: ProductTierOffer;
+  priority?: number | null;
   category: string;
   volume?: string;
   code?: string;
 }
 
 /**
+ * Normalizes an optional numeric display priority (1 = highest).
+ * Missing, zero, or negative values sort after all prioritized items.
+ */
+export function normalizePriority(value?: number | null): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? Math.floor(value)
+    : Number.POSITIVE_INFINITY;
+}
+
+/**
+ * Compares two products by admin-configured display priority:
+ * 1. Explicit featuredPriority (1, 2, 3...)
+ * 2. Pinned White Friday items (isWhiteFridayPinned)
+ * 3. Optional White Friday items first (when whiteFridayFirst is true)
+ */
+export function compareProductsByPriority(
+  a: Product,
+  b: Product,
+  options: { whiteFridayFirst?: boolean } = {}
+): number {
+  const aPrio = normalizePriority(a.featuredPriority);
+  const bPrio = normalizePriority(b.featuredPriority);
+  if (aPrio !== bPrio) return aPrio - bPrio;
+
+  const aPinned = Boolean(a.isWhiteFridayPinned);
+  const bPinned = Boolean(b.isWhiteFridayPinned);
+  if (aPinned && !bPinned) return -1;
+  if (!aPinned && bPinned) return 1;
+
+  if (options.whiteFridayFirst) {
+    const aWf = Boolean(a.isWhiteFriday);
+    const bWf = Boolean(b.isWhiteFriday);
+    if (aWf && !bWf) return -1;
+    if (!aWf && bWf) return 1;
+  }
+
+  return 0;
+}
+
+/**
+ * Sorts a product's valid quantity tiers by explicit priority (1, 2, 3...) then quantity ascending.
+ */
+export function getSortedProductTiers(product: Product): ProductTierOffer[] {
+  return (product.tieredPricing || [])
+    .filter(t => Number(t.quantity) > 0 && Number(t.price) > 0)
+    .sort((a, b) => {
+      const prioDiff = normalizePriority(a.priority) - normalizePriority(b.priority);
+      if (prioDiff !== 0) return prioDiff;
+      return Number(a.quantity) - Number(b.quantity);
+    });
+}
+
+/**
  * Automatically decomposes products into distinct standalone offers for storefront presentation.
- * If a product has tiered pricing (e.g. 2 packs, 3 packs), each tier is extracted
- * as an independent offer card alongside the base single unit offer.
+ * Products and their quantity options are ordered by admin-configured priorities.
  */
 export function getDecomposedProductOffers(products: Product[]): DecomposedOffer[] {
   const result: DecomposedOffer[] = [];
+  const sortedProducts = [...products].sort((a, b) =>
+    compareProductsByPriority(a, b, { whiteFridayFirst: true })
+  );
 
-  products.forEach(prod => {
+  sortedProducts.forEach(prod => {
     const regularBase = Number(prod.price) || 0;
     const effectiveBase = (prod.isWhiteFriday && typeof prod.whiteFridayPrice === 'number' && prod.whiteFridayPrice > 0)
       ? prod.whiteFridayPrice
@@ -156,8 +212,10 @@ export function getDecomposedProductOffers(products: Product[]): DecomposedOffer
     const baseDiscountPct = regularBase > 0 ? Math.round((baseSavings / regularBase) * 100) : 0;
     const baseImage = (prod.isWhiteFriday && prod.whiteFridayImage) || prod.image || 'https://images.unsplash.com/photo-1563453392212-326f518500b1?auto=format&fit=crop&q=80&w=800';
 
+    const productOffers: DecomposedOffer[] = [];
+
     // 1. The Single Pack Base Offer or Multi-product Combo Bundle Offer
-    result.push({
+    productOffers.push({
       id: prod.id,
       productId: prod.id,
       product: prod,
@@ -170,6 +228,7 @@ export function getDecomposedProductOffers(products: Product[]): DecomposedOffer
       image: baseImage,
       badge: prod.isWhiteFriday ? (prod.whiteFridayBadge || (prod.isBundle ? 'باقة مجمعة 🎁' : 'عرض الجمعة البيضاء 🔥')) : undefined,
       isBundle: Boolean(prod.isBundle),
+      priority: prod.singlePackPriority ?? null,
       category: prod.category,
       volume: prod.isBundle
         ? `${prod.bundleItems?.reduce((sum, it) => sum + (it.quantity || 1), 0) || prod.bundleItems?.length || 2} عبوات مجمعة`
@@ -188,7 +247,7 @@ export function getDecomposedProductOffers(products: Product[]): DecomposedOffer
       const tierImage = tier.image || baseImage;
       const tierTitle = `عرض ${tierQty} عبوات - ${prod.name}`;
 
-      result.push({
+      productOffers.push({
         id: `${prod.id}-tier-${tierQty}`,
         productId: prod.id,
         product: prod,
@@ -202,11 +261,20 @@ export function getDecomposedProductOffers(products: Product[]): DecomposedOffer
         badge: tier.badge || `باقة ${tierQty} عبوات 🔥`,
         isBundle: true,
         tier: tier,
+        priority: tier.priority ?? null,
         category: prod.category,
         volume: `${prod.volume ? `${tierQty} × ${prod.volume}` : `${tierQty} عبوات`}`,
         code: prod.code ? `${prod.code}-B${tierQty}` : undefined
       });
     });
+
+    productOffers.sort((a, b) => {
+      const prioDiff = normalizePriority(a.priority) - normalizePriority(b.priority);
+      if (prioDiff !== 0) return prioDiff;
+      return a.quantity - b.quantity;
+    });
+
+    result.push(...productOffers);
   });
 
   return result;

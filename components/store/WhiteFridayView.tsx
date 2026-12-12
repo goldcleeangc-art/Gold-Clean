@@ -23,7 +23,7 @@ import {
   ChevronLeft
 } from 'lucide-react';
 import { Product, Category, WhiteFridaySettings } from '../../lib/types/store';
-import { getDecomposedProductOffers, DecomposedOffer } from '../../lib/pricing';
+import { getDecomposedProductOffers, DecomposedOffer, compareProductsByPriority } from '../../lib/pricing';
 
 interface WhiteFridayViewProps {
   products: Product[];
@@ -51,29 +51,16 @@ export default function WhiteFridayView({
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  // Filter White Friday products and sort so pinned products appear first!
+  // Filter White Friday products and sort by featuredPriority, then pinned!
   const whiteFridayProducts = React.useMemo(() => {
     return products
       .filter(p => p.isWhiteFriday === true && p.isAvailable !== false)
-      .sort((a, b) => {
-        const aPinned = Boolean(a.isWhiteFridayPinned);
-        const bPinned = Boolean(b.isWhiteFridayPinned);
-        if (aPinned && !bPinned) return -1;
-        if (!aPinned && bPinned) return 1;
-        return 0;
-      });
+      .sort((a, b) => compareProductsByPriority(a, b));
   }, [products]);
 
-  // Decompose every tiered product into standalone individual offer cards (pinned offers first!)
+  // Decompose every tiered product into standalone individual offer cards (ordered by product & tier priority!)
   const allWhiteFridayOffers = React.useMemo(() => {
-    const decomposed = getDecomposedProductOffers(whiteFridayProducts);
-    return decomposed.sort((a, b) => {
-      const aPinned = Boolean(a.product.isWhiteFridayPinned);
-      const bPinned = Boolean(b.product.isWhiteFridayPinned);
-      if (aPinned && !bPinned) return -1;
-      if (!aPinned && bPinned) return 1;
-      return 0;
-    });
+    return getDecomposedProductOffers(whiteFridayProducts);
   }, [whiteFridayProducts]);
 
   const filteredOffers = React.useMemo(() => {

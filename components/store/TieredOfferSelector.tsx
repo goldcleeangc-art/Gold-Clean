@@ -3,7 +3,7 @@
 import React from 'react';
 import { Sparkles, CheckCircle2, Flame, Award, Tag } from 'lucide-react';
 import { Product, ProductTierOffer } from '../../lib/types/store';
-import { getProductTierPricing } from '../../lib/pricing';
+import { getSortedProductTiers, normalizePriority } from '../../lib/pricing';
 
 interface TieredOfferSelectorProps {
   product: Product;
@@ -22,15 +22,30 @@ export default function TieredOfferSelector({
     ? product.whiteFridayPrice
     : (Number(product.price) || 0);
 
-  const tiers = (product.tieredPricing || [])
-    .filter(t => Number(t.quantity) > 0 && Number(t.price) > 0)
-    .sort((a, b) => Number(a.quantity) - Number(b.quantity));
+  const tiers = getSortedProductTiers(product);
 
   if (tiers.length === 0) {
     return null;
   }
 
   const isDark = accentTheme === 'dark';
+
+  type TierSelectorOption =
+    | { kind: 'single'; quantity: 1; priority: number }
+    | { kind: 'tier'; quantity: number; priority: number; tier: ProductTierOffer };
+
+  const orderedOptions: TierSelectorOption[] = [
+    { kind: 'single', quantity: 1, priority: normalizePriority(product.singlePackPriority) },
+    ...tiers.map((tier) => ({
+      kind: 'tier' as const,
+      quantity: Number(tier.quantity),
+      priority: normalizePriority(tier.priority),
+      tier
+    }))
+  ].sort((a, b) => {
+    if (a.priority !== b.priority) return a.priority - b.priority;
+    return a.quantity - b.quantity;
+  });
 
   return (
     <div className="space-y-2.5 my-5" dir="rtl">
@@ -45,56 +60,60 @@ export default function TieredOfferSelector({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        {/* Tier 1: Single unit standard option */}
-        <div
-          onClick={() => onSelectQuantity(1)}
-          className={`relative rounded-2xl p-3 cursor-pointer transition-all border-2 text-right flex flex-col justify-between ${
-            selectedQuantity === 1
-              ? isDark
-                ? 'border-amber-400 bg-amber-500/10 shadow-lg shadow-amber-500/10'
-                : 'border-amber-500 bg-amber-50/70 shadow-md shadow-amber-500/10'
-              : isDark
-                ? 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
-                : 'border-slate-200 bg-white hover:border-slate-300'
-          }`}
-        >
-          <div className="flex items-start justify-between gap-1 mb-1.5">
-            <span className={`text-xs font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              عبوة واحدة
-            </span>
-            <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-              selectedQuantity === 1
-                ? 'border-amber-500 bg-amber-500 text-slate-950'
-                : 'border-slate-300'
-            }`}>
-              {selectedQuantity === 1 && <CheckCircle2 className="w-3.5 h-3.5" />}
-            </div>
-          </div>
+        {orderedOptions.map((opt) => {
+          if (opt.kind === 'single') {
+            return (
+              <div
+                key="single-pack"
+                onClick={() => onSelectQuantity(1)}
+                className={`relative rounded-2xl p-3 cursor-pointer transition-all border-2 text-right flex flex-col justify-between ${
+                  selectedQuantity === 1
+                    ? isDark
+                      ? 'border-amber-400 bg-amber-500/10 shadow-lg shadow-amber-500/10'
+                      : 'border-amber-500 bg-amber-50/70 shadow-md shadow-amber-500/10'
+                    : isDark
+                      ? 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-1 mb-1.5">
+                  <span className={`text-xs font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    عبوة واحدة
+                  </span>
+                  <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                    selectedQuantity === 1
+                      ? 'border-amber-500 bg-amber-500 text-slate-950'
+                      : 'border-slate-300'
+                  }`}>
+                    {selectedQuantity === 1 && <CheckCircle2 className="w-3.5 h-3.5" />}
+                  </div>
+                </div>
 
-          {/* Thumbnail */}
-          <div className="w-10 h-10 rounded-lg bg-white border border-slate-200/80 overflow-hidden shrink-0 my-1 p-0.5 shadow-2xs">
-            <img 
-              src={(product.isWhiteFriday && product.whiteFridayImage) || product.image || 'https://images.unsplash.com/photo-1563453392212-326f518500b1?auto=format&fit=crop&q=80&w=400'} 
-              alt="عبوة واحدة" 
-              className="w-full h-full object-contain"
-            />
-          </div>
+                {/* Thumbnail */}
+                <div className="w-10 h-10 rounded-lg bg-white border border-slate-200/80 overflow-hidden shrink-0 my-1 p-0.5 shadow-2xs">
+                  <img 
+                    src={(product.isWhiteFriday && product.whiteFridayImage) || product.image || 'https://images.unsplash.com/photo-1563453392212-326f518500b1?auto=format&fit=crop&q=80&w=400'} 
+                    alt="عبوة واحدة" 
+                    className="w-full h-full object-contain"
+                  />
+                </div>
 
-          <div>
-            <div className="flex items-baseline gap-1">
-              <span className={`text-lg font-black font-mono ${isDark ? 'text-amber-400' : 'text-slate-900'}`}>
-                {basePrice}
-              </span>
-              <span className="text-[10px] text-slate-400 font-sans">جنيه</span>
-            </div>
-            <span className="text-[10px] text-slate-400 block mt-0.5">
-              السعر الأساسي
-            </span>
-          </div>
-        </div>
+                <div>
+                  <div className="flex items-baseline gap-1">
+                    <span className={`text-lg font-black font-mono ${isDark ? 'text-amber-400' : 'text-slate-900'}`}>
+                      {basePrice}
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-sans">جنيه</span>
+                  </div>
+                  <span className="text-[10px] text-slate-400 block mt-0.5">
+                    السعر الأساسي
+                  </span>
+                </div>
+              </div>
+            );
+          }
 
-        {/* Dynamic Quantity Tiers */}
-        {tiers.map((tier) => {
+          const tier = opt.tier;
           const qty = Number(tier.quantity);
           const price = Number(tier.price);
           const fullNormal = basePrice * qty;
