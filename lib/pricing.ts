@@ -132,6 +132,7 @@ export interface DecomposedOffer {
   image: string;
   badge?: string;
   isBundle: boolean;
+  isFreeShipping?: boolean;
   tier?: ProductTierOffer;
   priority?: number | null;
   category: string;
@@ -260,6 +261,7 @@ export function getDecomposedProductOffers(products: Product[]): DecomposedOffer
         image: tierImage,
         badge: tier.badge || `باقة ${tierQty} عبوات 🔥`,
         isBundle: true,
+        isFreeShipping: Boolean(tier.isFreeShipping),
         tier: tier,
         priority: tier.priority ?? null,
         category: prod.category,

@@ -171,10 +171,13 @@ export function useCart(products: Product[], offers: Offer[]) {
 
   const hasFreeShippingOffer = useMemo(() => {
     return cart.some(item => {
-      if (!item.isOffer) return false;
-      if (item.offerDetails?.isFreeShipping) return true;
-      const offerId = item.offerDetails?.offerId || item.product.id.replace('offer-', '');
-      return offers.find(o => o.id === offerId)?.isFreeShipping === true;
+      if (item.isOffer) {
+        if (item.offerDetails?.isFreeShipping) return true;
+        const offerId = item.offerDetails?.offerId || item.product.id.replace('offer-', '');
+        return offers.find(o => o.id === offerId)?.isFreeShipping === true;
+      }
+      const pricing = getProductTierPricing(item.product, item.quantity);
+      return Boolean(pricing.isTierApplied && pricing.appliedTier?.isFreeShipping);
     });
   }, [cart, offers]);
 

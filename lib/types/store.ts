@@ -12,6 +12,7 @@ export interface ProductTierOffer {
   badge?: string;     // شارة مميزة (مثلاً: الأكثر طلباً 🔥)
   image?: string;     // صورة مخصصة للباقة (تخزن كنص Base64 أو رابط ويب)
   priority?: number | null; // أولوية ظهور الباقة داخل المنتج وفي العروض (1 = الأول)
+  isFreeShipping?: boolean; // إلغاء الشحن (شحن مجاني لهذه الباقة)
 }
 
 export interface BundleProductItem {

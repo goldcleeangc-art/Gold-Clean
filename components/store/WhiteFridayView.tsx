@@ -340,6 +340,12 @@ export default function WhiteFridayView({
                           <span>⭐ مميز</span>
                         </span>
                       )}
+                      {offer.isFreeShipping && (
+                        <span className="bg-emerald-500 text-white font-black text-[9px] px-1.5 py-0.5 rounded-lg shadow-xs flex items-center gap-0.5">
+                          <Truck className="w-2.5 h-2.5" />
+                          <span>شحن مجاني</span>
+                        </span>
+                      )}
                     </div>
 
                     <button

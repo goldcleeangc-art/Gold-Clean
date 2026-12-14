@@ -214,6 +214,9 @@ export async function POST(req: NextRequest) {
         // Authoritative verified product price (supporting White Friday discount pricing & tiered volume pricing)
         const pricing = getProductTierPricing(prodData, qty);
         const verifiedProdPrice = Math.max(0, pricing.unitPrice);
+        if (pricing.isTierApplied && pricing.appliedTier?.isFreeShipping === true) {
+          hasFreeShippingOffer = true;
+        }
 
         let bundleTotalWeight = 0;
         if (prodData.isBundle && Array.isArray(prodData.bundleItems)) {

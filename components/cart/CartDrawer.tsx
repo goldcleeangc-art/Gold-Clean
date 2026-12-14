@@ -169,7 +169,8 @@ export default function CartDrawer({
                               <span>(وفرت {pricing.savings} ج.م)</span>
                             </span>
                           )}
-                          {item.isOffer && (item.offerDetails?.isFreeShipping || offers.find(o => o.id === (item.offerDetails?.offerId || item.product.id.replace('offer-', '')))?.isFreeShipping) && (
+                          {((item.isOffer && (item.offerDetails?.isFreeShipping || offers.find(o => o.id === (item.offerDetails?.offerId || item.product.id.replace('offer-', '')))?.isFreeShipping)) ||
+                            (pricing?.isTierApplied && pricing.appliedTier?.isFreeShipping)) && (
                             <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
                               <Truck className="w-2.5 h-2.5" />
                               <span>شحن مجاني</span>

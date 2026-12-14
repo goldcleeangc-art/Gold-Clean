@@ -537,6 +537,7 @@ export default function AdminPage() {
           .filter(t => Number(t.quantity) > 1 && Number(t.price) > 0)
           .map(t => ({
             ...t,
+            isFreeShipping: Boolean(t.isFreeShipping),
             priority: t.priority !== null && t.priority !== undefined && Number(t.priority) > 0
               ? Math.floor(Number(t.priority))
               : null

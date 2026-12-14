@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Sparkles, CheckCircle2, Flame, Award, Tag } from 'lucide-react';
+import { Sparkles, CheckCircle2, Flame, Award, Tag, Truck } from 'lucide-react';
 import { Product, ProductTierOffer } from '../../lib/types/store';
 import { getSortedProductTiers, normalizePriority } from '../../lib/pricing';
 
@@ -149,6 +149,12 @@ export default function TieredOfferSelector({
                     <span className="inline-flex items-center gap-1 text-[9px] font-black text-rose-600 font-sans mt-0.5">
                       <Flame className="w-2.5 h-2.5" />
                       <span>{tier.badge}</span>
+                    </span>
+                  )}
+                  {tier.isFreeShipping && (
+                    <span className="inline-flex items-center gap-1 text-[9px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md font-sans mt-1 w-fit">
+                      <Truck className="w-2.5 h-2.5" />
+                      <span>شحن مجاني</span>
                     </span>
                   )}
                 </div>

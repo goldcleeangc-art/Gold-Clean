@@ -13,7 +13,8 @@ import {
   Image as ImageIcon, 
   Loader2, 
   X,
-  Link as LinkIcon 
+  Link as LinkIcon,
+  Truck
 } from 'lucide-react';
 import { ProductTierOffer } from '../../lib/types/store';
 import { compressImageFile } from '../../lib/utils';
@@ -55,7 +56,8 @@ export default function TieredPricingManager({
         price,
         badge: badge || (quantity === 2 ? 'الأكثر طلباً 🔥' : quantity === 3 ? 'أفضل توفير 👑' : 'عرض خاص ⭐'),
         image: image || '',
-        priority: null
+        priority: null,
+        isFreeShipping: false
       }
     ].sort((a, b) => {
       const aPrio = typeof a.priority === 'number' && a.priority > 0 ? a.priority : Number.POSITIVE_INFINITY;
@@ -75,6 +77,9 @@ export default function TieredPricingManager({
           ? null
           : Math.max(1, Math.floor(Number(value)));
         return { ...t, priority: Number.isFinite(parsed as number) ? parsed : null };
+      }
+      if (field === 'isFreeShipping') {
+        return { ...t, isFreeShipping: Boolean(value) };
       }
       return {
         ...t,
@@ -266,6 +271,12 @@ export default function TieredPricingManager({
                         {tier.badge}
                       </span>
                     )}
+                    {tier.isFreeShipping && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                        <Truck className="w-3 h-3" />
+                        <span>شحن مجاني</span>
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -358,6 +369,33 @@ export default function TieredPricingManager({
                     />
                   </div>
                 </div>
+
+                {/* Free Shipping Toggle for this Tier */}
+                <label
+                  className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${
+                    tier.isFreeShipping
+                      ? 'bg-emerald-50/90 border-emerald-300 text-emerald-950'
+                      : 'bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-slate-100/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Truck className={`w-4 h-4 shrink-0 ${tier.isFreeShipping ? 'text-emerald-600' : 'text-slate-400'}`} />
+                    <div>
+                      <span className="text-xs font-bold block">
+                        إلغاء مصاريف الشحن لهذه الباقة (شحن مجاني)
+                      </span>
+                      <span className="text-[10px] text-slate-500 block">
+                        عند تفعيل هذا الخيار، يحصل العميل على شحن مجاني للطلب بالكامل عند اختيار هذه الباقة.
+                      </span>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(tier.isFreeShipping)}
+                    onChange={(e) => handleUpdateTier(idx, 'isFreeShipping', e.target.checked)}
+                    className="w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0"
+                  />
+                </label>
 
                 {/* BUNDLE IMAGE UPLOAD SECTION */}
                 <div className="pt-2.5 pb-1 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

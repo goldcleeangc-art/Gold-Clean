@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { motion } from 'motion/react';
 import { 
   Sparkles, 
@@ -142,21 +143,15 @@ export default function HomeView({
             {/* Right Column: Arabic Text Content & CTAs */}
             <div className="lg:col-span-7 flex flex-col justify-center text-center lg:text-right order-1 min-w-0">
               {/* Eyebrow Badge */}
-              <motion.div 
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+              <div 
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-50 via-amber-100/70 to-amber-50 border border-amber-200/90 text-amber-900 px-4 py-1.5 rounded-full text-xs font-black tracking-wide mb-5 sm:mb-6 shadow-2xs self-center lg:self-start max-w-full"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span className="truncate">النظافة اللي تستاهليها.. جودة ذهبية وفخامة تدوم ✨</span>
-              </motion.div>
+              </div>
               
               {/* Main Headline */}
-              <motion.h1 
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
+              <h1 
                 className="text-2xl sm:text-4xl md:text-5xl font-black text-[#111827] mb-5 sm:mb-6 leading-[1.3] tracking-tight"
               >
                 مرحباً بكِ في عالم <br />
@@ -166,23 +161,17 @@ export default function HomeView({
                 <span className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-800 block mt-1">
                   لأرقى المنظفات والمعقمات فائقة التركيز
                 </span>
-              </motion.h1>
+              </h1>
               
               {/* Compelling Description */}
-              <motion.p 
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
+              <p 
                 className="text-slate-600 text-xs sm:text-base mb-6 sm:mb-8 leading-relaxed max-w-2xl mx-auto lg:mx-0 font-medium"
               >
                 نحن في <strong className="text-slate-900 font-bold">جولد كلين</strong> نصنع لكِ تركيبات مبتكرة ومعتمدة تمنحكِ أعلى درجات النظافة العميقة والتعقيم الشامل لمنزلك وملابسك ومطبخك. روائح منعشة تدوم طويلاً وحماية مؤكدة بأفضل أسعار التوفير من المصنع مباشرة.
-              </motion.p>
+              </p>
               
               {/* CTAs */}
-              <motion.div 
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
+              <div 
                 className="flex flex-wrap gap-2.5 sm:gap-3.5 justify-center lg:justify-start mb-6 sm:mb-8 w-full"
               >
                 <button 
@@ -211,13 +200,10 @@ export default function HomeView({
                   <span>تعرّف على مصنعنا</span>
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
                 </a>
-              </motion.div>
+              </div>
 
               {/* Value Trust Indicators Row */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
+              <div
                 className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3 pt-6 border-t border-slate-100 text-right w-full min-w-0"
               >
                 <div className="flex items-center gap-2 text-slate-700 min-w-0">
@@ -247,24 +233,26 @@ export default function HomeView({
                   </div>
                   <span className="text-[11px] font-bold truncate">ضمان المعاينة</span>
                 </div>
-              </motion.div>
+              </div>
 
             </div>
 
             {/* Left Column: Premium Framed Visual */}
             <div className="lg:col-span-5 order-2 flex justify-center w-full min-w-0">
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
+              <div 
                 className="relative max-w-[320px] sm:max-w-[380px] lg:max-w-[420px] w-full"
               >
                 {/* Decorative Frame */}
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/60 border-4 border-white bg-gradient-to-b from-slate-50 to-amber-50/20 flex flex-col group">
                   <div className="relative w-full p-2 sm:p-3 flex items-center justify-center overflow-hidden">
-                    <img 
+                    <Image 
                       src={heroImgSrc} 
                       alt="جولد كلين - GoldClean للمنظفات الفاخرة" 
+                      width={420}
+                      height={500}
+                      priority
+                      fetchPriority="high"
+                      sizes="(max-width: 640px) 320px, (max-width: 1024px) 380px, 420px"
                       onError={() => setHeroImgSrc(FALLBACK_PRODUCT_IMAGE)}
                       referrerPolicy="no-referrer"
                       className="w-full h-auto max-h-[320px] sm:max-h-[420px] lg:max-h-[500px] object-contain rounded-2xl transition-transform duration-500 group-hover:scale-[1.01]"
@@ -299,7 +287,7 @@ export default function HomeView({
                   <span className="text-[11px] font-extrabold text-[#111827]">أصلي ومعتمد ١٠٠٪</span>
                 </motion.div>
 
-              </motion.div>
+              </div>
             </div>
             
           </div>
@@ -320,6 +308,8 @@ export default function HomeView({
                   <img
                     src={whiteFridaySettings.bannerImage}
                     alt="White Friday Banner"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -500,6 +490,12 @@ export default function HomeView({
                             <span>⭐ مميز</span>
                           </span>
                         )}
+                        {offer.isFreeShipping && (
+                          <span className="bg-emerald-500 text-white font-black text-[9px] px-1.5 py-0.5 rounded-lg shadow-xs flex items-center gap-0.5">
+                            <Truck className="w-2.5 h-2.5" />
+                            <span>شحن مجاني</span>
+                          </span>
+                        )}
                       </div>
                       {offer.badge && (
                         <span className="bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[9px] font-bold px-2 py-0.5 rounded-md truncate max-w-[120px]">
@@ -515,6 +511,8 @@ export default function HomeView({
                       <img
                         src={offer.image}
                         alt={offer.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                       />
                     </div>
@@ -667,6 +665,8 @@ export default function HomeView({
                           <img 
                             src={directImage} 
                             alt={off.title} 
+                            loading="lazy"
+                            decoding="async"
                             onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_PRODUCT_IMAGE; }}
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" 
@@ -678,6 +678,8 @@ export default function HomeView({
                                 <img 
                                   src={itImg.img} 
                                   alt={itImg.name} 
+                                  loading="lazy"
+                                  decoding="async"
                                   onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_PRODUCT_IMAGE; }}
                                   referrerPolicy="no-referrer"
                                   className="max-h-14 object-contain group-hover:scale-105 transition-transform" 
@@ -692,6 +694,8 @@ export default function HomeView({
                           <img 
                             src={primaryFallbackImage} 
                             alt={off.title} 
+                            loading="lazy"
+                            decoding="async"
                             onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_PRODUCT_IMAGE; }}
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 p-2" 
@@ -857,6 +861,8 @@ export default function HomeView({
                       <img 
                         src={product.image || FALLBACK_PRODUCT_IMAGE} 
                         alt={product.name} 
+                        loading="lazy"
+                        decoding="async"
                         onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_PRODUCT_IMAGE; }}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-contain p-2 group-hover:scale-108 transition-transform duration-500"
