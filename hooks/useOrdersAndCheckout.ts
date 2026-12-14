@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { db, auth } from '../lib/firebase';
 import { collection, doc, query, where, onSnapshot, getDoc, updateDoc } from 'firebase/firestore';
 import { CartItem, Order } from '../lib/types/store';
-import { calculateShipping, calculateCartTotalWeight } from '../lib/shipping';
+import { calculateShipping, calculateCartTotalWeight, normalizeArabicText } from '../lib/shipping';
 import { trackPurchasePixel } from '../lib/pixel';
 
 export function useOrdersAndCheckout(
@@ -19,7 +19,7 @@ export function useOrdersAndCheckout(
   const [successOrder, setSuccessOrder] = useState<Order | null>(null);
 
   const [checkoutForm, setCheckoutForm] = useState({
-    name: '', phone: '', country: 'مصر', city: '', address: '', notes: ''
+    name: '', phone: '', country: 'مصر', city: '', district: '', address: '', notes: ''
   });
 
   const [userOrders, setUserOrders] = useState<Order[]>([]);
@@ -92,10 +92,23 @@ export function useOrdersAndCheckout(
     e.preventDefault();
     if (cart.length === 0) return;
     if (!checkoutForm.city) {
-      alert('يرجى اختيار المحافظة / المدينة لتحديد قيمة الشحن بدقة قبل تأكيد الطلب.');
+      alert('يرجى اختيار المحافظة لتحديد قيمة الشحن بدقة قبل تأكيد الطلب.');
+      return;
+    }
+    if (!checkoutForm.district) {
+      alert('يرجى اختيار المدينة / المنطقة قبل تأكيد الطلب.');
       return;
     }
     setOrderInProgress(true);
+
+    const trimmedAddress = checkoutForm.address.trim();
+    const districtName = checkoutForm.district.trim();
+    const combinedAddress =
+      districtName &&
+      districtName !== 'أخرى' &&
+      !normalizeArabicText(trimmedAddress).includes(normalizeArabicText(districtName))
+        ? `${districtName} - ${trimmedAddress}`
+        : trimmedAddress;
 
     try {
       const token = await auth.currentUser?.getIdToken().catch(() => undefined);
@@ -109,7 +122,7 @@ export function useOrdersAndCheckout(
           customerName: checkoutForm.name,
           customerPhone: checkoutForm.phone,
           customerCity: checkoutForm.city,
-          customerAddress: checkoutForm.address,
+          customerAddress: combinedAddress,
           customerCountry: checkoutForm.country || 'مصر',
           notes: checkoutForm.notes,
           userId: user?.uid || 'guest',
@@ -144,7 +157,7 @@ export function useOrdersAndCheckout(
       setSuccessOrder(verifiedOrder);
       saveCart([]);
       setCheckoutForm({
-        name: user?.displayName || '', phone: '', country: 'مصر', city: '', address: '', notes: ''
+        name: user?.displayName || '', phone: '', country: 'مصر', city: '', district: '', address: '', notes: ''
       });
     } catch (e: any) {
       console.error(e);

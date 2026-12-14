@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
-import { createBostaDelivery } from '@/lib/bosta';
+import { routeAndCreateDelivery, isWaslaTargetAddress } from '@/lib/wasla';
 import { sanitizeEgyptianPhone, formatOrderItemsForShipping } from '@/lib/shipping';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { verifyManagerAuth } from '@/lib/auth-server';
@@ -66,16 +66,18 @@ export async function POST(req: NextRequest) {
 
     const existingCode = String(trackingNumber || billCode).trim();
 
-    // Prevent duplicate orders in Bosta:
+    // Prevent duplicate orders in shipping courier:
     if (existingCode && !forceRecreate) {
+      const existingCourier = body.courier || (isWaslaTargetAddress(customerCity, customerAddress) ? 'Wasla' : 'Bosta');
+      const courierAr = existingCourier === 'Wasla' ? 'وصلة' : 'بوسطة';
       return NextResponse.json({
         success: true,
         duplicatePrevented: true,
-        msg: `تم منع تكرار الطلب: الطلب مسجل مسبقاً لدى شركة بوسطة برقم الشحنة (${existingCode}).`,
+        msg: `تم منع تكرار الطلب: الطلب مسجل مسبقاً لدى شركة ${courierAr} برقم الشحنة (${existingCode}).`,
         trackingNumber: existingCode,
         deliveryId: deliveryId || existingCode,
         billCode: existingCode,
-        courier: 'Bosta'
+        courier: existingCourier
       });
     }
 
@@ -199,8 +201,8 @@ export async function POST(req: NextRequest) {
     // Build clean, structured Name and Quantity summary for Bosta & Workers: e.g. "• عدد (3): المنظف الشامل\n• عدد (1): معطر ملابس 3 لتر"
     const itemsSummary = formatOrderItemsForShipping(finalPhysicalItems, 200);
 
-    // Submit to Bosta API
-    const bostaResult = await createBostaDelivery({
+    // Submit to Wasla (for October / Zayed) or Bosta API
+    const deliveryResult = await routeAndCreateDelivery({
       orderId: sanitizedOrderId,
       customerName,
       customerPhone,
@@ -210,24 +212,27 @@ export async function POST(req: NextRequest) {
       notes,
       totalPrice: Number(totalPrice) || 0,
       itemsCount: totalItemQuantity,
-      itemsDescription: itemsSummary
+      itemsDescription: itemsSummary,
+      forceRecreate: Boolean(forceRecreate)
     });
+
+    const courierAr = deliveryResult.courier === 'Wasla' ? 'وصلة' : 'بوسطة';
 
     return NextResponse.json({
       success: true,
-      trackingNumber: bostaResult.trackingNumber,
-      deliveryId: bostaResult.deliveryId,
-      billCode: bostaResult.trackingNumber, // Interoperability with billCode
-      state: bostaResult.state,
-      courier: 'Bosta',
-      message: bostaResult.message || 'تم إنشاء الشحنة بنجاح لدى شركة بوسطة'
+      trackingNumber: deliveryResult.trackingNumber,
+      deliveryId: deliveryResult.deliveryId,
+      billCode: deliveryResult.trackingNumber, // Interoperability with billCode
+      state: deliveryResult.state,
+      courier: deliveryResult.courier,
+      message: deliveryResult.message || `تم إنشاء الشحنة بنجاح لدى شركة ${courierAr}`
     });
   } catch (error: any) {
-    console.error('Error creating Bosta delivery:', error);
+    console.error('Error creating shipping delivery:', error);
     return NextResponse.json(
       {
         success: false,
-        error: error.message || 'حدث خطأ أثناء التواصل مع شركة الشحن بوسطة'
+        error: error.message || 'حدث خطأ أثناء التواصل مع شركة الشحن'
       },
       { status: 500 }
     );

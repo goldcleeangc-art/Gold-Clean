@@ -870,11 +870,13 @@ export default function AdminPage() {
       const data = await res.json();
       if (data.success && (data.trackingNumber || data.billCode)) {
         const tracking = data.trackingNumber || data.billCode;
+        const resolvedCourier = data.courier || 'Bosta';
+        const courierAr = resolvedCourier === 'Wasla' ? 'وصلة' : 'بوسطة';
         const updatedShippingInfo: ShippingInfo = {
           billCode: tracking,
           trackingNumber: tracking,
           deliveryId: data.deliveryId || tracking,
-          courier: 'Bosta',
+          courier: resolvedCourier,
           status: data.state || 'created',
           txlogisticId: order.id,
           syncedAt: new Date().toISOString()
@@ -885,7 +887,7 @@ export default function AdminPage() {
           status: order.status === 'pending' ? 'preparing' : order.status
         });
 
-        alert(`✅ تم إرسال الطلب بنجاح إلى شركة بوسطة!\nرقم الشحنة: ${tracking}`);
+        alert(`✅ تم إرسال الطلب بنجاح إلى شركة ${courierAr}!\nرقم الشحنة: ${tracking}`);
       } else {
         const errorMsg = data.error || data.msg || 'حدث خطأ غير معروف';
         if (order.id) {
@@ -963,11 +965,12 @@ export default function AdminPage() {
         const data = await res.json();
         if (data.success && (data.trackingNumber || data.billCode)) {
           const tracking = data.trackingNumber || data.billCode;
+          const resolvedCourier = data.courier || 'Bosta';
           const updatedShippingInfo: ShippingInfo = {
             billCode: tracking,
             trackingNumber: tracking,
             deliveryId: data.deliveryId || tracking,
-            courier: 'Bosta',
+            courier: resolvedCourier,
             status: data.state || 'created',
             txlogisticId: ord.id,
             syncedAt: new Date().toISOString()
@@ -1396,11 +1399,12 @@ export default function AdminPage() {
         const data = await res.json();
         if (data.success && (data.trackingNumber || data.billCode)) {
           const tracking = data.trackingNumber || data.billCode;
+          const resolvedCourier = data.courier || 'Bosta';
           const updatedShippingInfo: ShippingInfo = {
             billCode: tracking,
             trackingNumber: tracking,
             deliveryId: data.deliveryId || tracking,
-            courier: 'Bosta',
+            courier: resolvedCourier,
             status: data.state || 'created',
             txlogisticId: ord.id,
             syncedAt: new Date().toISOString()

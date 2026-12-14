@@ -1,19 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBostaAWB } from '@/lib/bosta';
+import { getWaslaAWB } from '@/lib/wasla';
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const deliveryId = searchParams.get('deliveryId');
+    const trackingNumber = searchParams.get('trackingNumber');
+    const courier = (searchParams.get('courier') || 'Bosta').trim();
 
-    if (!deliveryId) {
+    const ref = deliveryId || trackingNumber;
+    if (!ref) {
       return NextResponse.json(
         { success: false, error: 'معرّف الشحنة (Delivery ID) مطلوب' },
         { status: 400 }
       );
     }
 
-    const data = await getBostaAWB(deliveryId);
+    if (courier.toLowerCase() === 'wasla') {
+      const { buffer, contentType } = await getWaslaAWB(trackingNumber || ref);
+      return new NextResponse(new Uint8Array(buffer), {
+        headers: {
+          'Content-Type': contentType,
+          'Content-Disposition': `inline; filename="awb-wasla-${trackingNumber || ref}.pdf"`
+        }
+      });
+    }
+
+    const data = await getBostaAWB(ref);
 
     // If Bosta returns raw base64 PDF data
     const base64Data = data.data?.data || data.data;
@@ -22,7 +36,7 @@ export async function GET(req: NextRequest) {
       return new NextResponse(buffer, {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `inline; filename="awb-${deliveryId}.pdf"`
+          'Content-Disposition': `inline; filename="awb-${ref}.pdf"`
         }
       });
     }
@@ -34,7 +48,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, data });
   } catch (error: any) {
-    console.error('Error fetching Bosta AWB:', error);
+    console.error('Error fetching shipping AWB:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'تعذر جلب بوليصة الشحن' },
       { status: 500 }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, collection, setDoc, serverTimestamp } from 'firebase/firestore';
-import { createBostaDelivery } from '@/lib/bosta';
+import { routeAndCreateDelivery, isWaslaTargetAddress } from '@/lib/wasla';
 import { 
   calculateShipping, 
   sanitizeEgyptianPhone, 
@@ -299,11 +299,12 @@ export async function POST(req: NextRequest) {
     const itemsSummary = formatOrderItemsForShipping(physicalItems, 200);
     const totalPhysicalQuantity = physicalItems.reduce((sum, it) => sum + it.quantity, 0);
 
-    // 7. Transmit to Bosta Logistics API
+    // 7. Transmit to Shipping Logistics API (Wasla for October/Zayed, Bosta otherwise)
     let shippingInfoData: ShippingInfo | undefined = undefined;
+    const expectedCourier = isWaslaTargetAddress(customerCity, customerAddress) ? 'Wasla' : 'Bosta';
 
     try {
-      const bostaResult = await createBostaDelivery({
+      const deliveryResult = await routeAndCreateDelivery({
         orderId: generatedOrderId,
         customerName: customerName.trim(),
         customerPhone: cleanPhone,
@@ -316,23 +317,23 @@ export async function POST(req: NextRequest) {
         itemsDescription: itemsSummary
       });
 
-      if (bostaResult && (bostaResult.trackingNumber || bostaResult.deliveryId)) {
-        const tracking = bostaResult.trackingNumber || bostaResult.deliveryId;
+      if (deliveryResult && (deliveryResult.trackingNumber || deliveryResult.deliveryId)) {
+        const tracking = deliveryResult.trackingNumber || deliveryResult.deliveryId;
         shippingInfoData = {
           billCode: tracking,
           trackingNumber: tracking,
-          deliveryId: bostaResult.deliveryId || tracking,
-          courier: 'Bosta',
-          status: bostaResult.state || 'created',
+          deliveryId: deliveryResult.deliveryId || tracking,
+          courier: deliveryResult.courier,
+          status: deliveryResult.state || 'created',
           txlogisticId: generatedOrderId,
           syncedAt: new Date().toISOString()
         };
       }
     } catch (shippingErr: any) {
-      console.warn('Bosta initial delivery creation fallback:', shippingErr?.message || shippingErr);
+      console.warn(`${expectedCourier} initial delivery creation fallback:`, shippingErr?.message || shippingErr);
       shippingInfoData = {
-        courier: 'Bosta',
-        error: shippingErr?.message || 'خطأ أثناء الربط الأولي بشركة بوسطة، يمكن المزامنة لاحقاً من لوحة الإدارة',
+        courier: expectedCourier,
+        error: shippingErr?.message || `خطأ أثناء الربط الأولي بشركة ${expectedCourier === 'Wasla' ? 'وصلة' : 'بوسطة'}، يمكن المزامنة لاحقاً من لوحة الإدارة`,
         lastAttemptAt: new Date().toISOString()
       };
     }

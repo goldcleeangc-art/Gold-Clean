@@ -771,7 +771,9 @@ export default function AdminOrdersTab({
                   <div className="bg-emerald-50/90 border border-emerald-200 p-2.5 rounded-xl text-[10px] space-y-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="space-y-0.5">
-                        <span className="text-emerald-800 font-bold block text-[10px]">رقم شحنة بوسطة (Tracking No):</span>
+                        <span className="text-emerald-800 font-bold block text-[10px]">
+                          رقم شحنة {ord.shippingInfo.courier === 'Wasla' ? 'وصلة (Wasla)' : 'بوسطة (Bosta)'} (Tracking No):
+                        </span>
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono font-black text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-300 inline-block shadow-2xs text-[11px]">
                             {ord.shippingInfo.trackingNumber || ord.shippingInfo.billCode}
@@ -792,19 +794,23 @@ export default function AdminOrdersTab({
                       </div>
                       <div className="flex items-center gap-1.5">
                         <a
-                          href={`https://bosta.co/tracking-shipments?trackingNumber=${encodeURIComponent(ord.shippingInfo.trackingNumber || ord.shippingInfo.billCode || '')}`}
+                          href={
+                            ord.shippingInfo.courier === 'Wasla'
+                              ? `https://app.wasla-eg.com/track/${encodeURIComponent(ord.shippingInfo.trackingNumber || ord.shippingInfo.billCode || '')}`
+                              : `https://bosta.co/tracking-shipments?trackingNumber=${encodeURIComponent(ord.shippingInfo.trackingNumber || ord.shippingInfo.billCode || '')}`
+                          }
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-emerald-100 text-emerald-800 font-bold text-[10px] rounded-lg border border-emerald-300 shadow-2xs transition-colors cursor-pointer"
-                          title="تتبع الشحنة على موقع بوسطة الرسمي"
+                          title={ord.shippingInfo.courier === 'Wasla' ? 'تتبع الشحنة على موقع وصلة' : 'تتبع الشحنة على موقع بوسطة الرسمي'}
                         >
                           <ExternalLink className="w-3 h-3 text-emerald-600" />
                           <span>تتبع الشحنة</span>
                         </a>
 
-                        {ord.shippingInfo.deliveryId && (
+                        {(ord.shippingInfo.deliveryId || ord.shippingInfo.trackingNumber) && (
                           <a
-                            href={`/api/shipping/awb?deliveryId=${encodeURIComponent(ord.shippingInfo.deliveryId)}`}
+                            href={`/api/shipping/awb?deliveryId=${encodeURIComponent(ord.shippingInfo.deliveryId || ord.shippingInfo.trackingNumber || '')}&trackingNumber=${encodeURIComponent(ord.shippingInfo.trackingNumber || ord.shippingInfo.billCode || '')}&courier=${encodeURIComponent(ord.shippingInfo.courier || 'Bosta')}`}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] rounded-lg shadow-2xs transition-colors cursor-pointer"

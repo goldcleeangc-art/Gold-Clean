@@ -4,7 +4,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, CheckCircle, Info, Truck, MessageCircle } from 'lucide-react';
 import { Order, CartItem } from '../../lib/types/store';
-import { SHIPPING_ZONES, normalizeArabicNumerals, sanitizeEgyptianPhone } from '../../lib/shipping';
+import { SHIPPING_ZONES, getCitiesForGovernorate, normalizeArabicNumerals, sanitizeEgyptianPhone } from '../../lib/shipping';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -18,6 +18,7 @@ interface CheckoutModalProps {
     phone: string;
     country: string;
     city: string;
+    district: string;
     address: string;
     notes: string;
   };
@@ -26,6 +27,7 @@ interface CheckoutModalProps {
     phone: string;
     country: string;
     city: string;
+    district: string;
     address: string;
     notes: string;
   }>>;
@@ -116,7 +118,9 @@ export default function CheckoutModal({
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 flex items-center justify-between text-blue-950">
                     <div className="flex items-center gap-1.5 font-bold">
                       <Truck className="w-4 h-4 text-blue-600" />
-                      <span>رقم تتبع الشحنة ({successOrder.shippingInfo.courier || 'بوسطة'}):</span>
+                      <span>
+                        رقم تتبع الشحنة ({successOrder.shippingInfo.courier === 'Wasla' ? 'وصلة' : (successOrder.shippingInfo.courier || 'بوسطة')}):
+                      </span>
                     </div>
                     <span className="font-mono font-bold text-xs bg-white px-2 py-1 rounded border border-blue-200 text-blue-700">
                       {successOrder.shippingInfo.trackingNumber}
@@ -240,7 +244,7 @@ export default function CheckoutModal({
 
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-[11px] font-bold text-slate-600">المحافظة / المدينة *</label>
+                  <label className="block text-[11px] font-bold text-slate-600">المحافظة *</label>
                   <button
                     type="button"
                     onClick={() => setIsShippingRatesOpen(!isShippingRatesOpen)}
@@ -253,7 +257,7 @@ export default function CheckoutModal({
                 <select
                   required
                   value={checkoutForm.city}
-                  onChange={(e) => setCheckoutForm({ ...checkoutForm, city: e.target.value })}
+                  onChange={(e) => setCheckoutForm({ ...checkoutForm, city: e.target.value, district: '' })}
                   className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-amber-500 outline-none font-medium text-slate-800 cursor-pointer"
                 >
                   <option value="">-- اضغط هنا لاختيار المحافظة لتحديد تكلفة الشحن --</option>
@@ -268,6 +272,26 @@ export default function CheckoutModal({
                         </option>
                       ))}
                     </optgroup>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-1">المدينة / المنطقة *</label>
+                <select
+                  required
+                  disabled={!checkoutForm.city}
+                  value={checkoutForm.district}
+                  onChange={(e) => setCheckoutForm({ ...checkoutForm, district: e.target.value })}
+                  className="w-full bg-slate-50 border border-slate-200 py-2.5 px-3 rounded-lg focus:ring-1 focus:ring-amber-500 outline-none font-medium text-slate-800 cursor-pointer disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                >
+                  <option value="">
+                    {checkoutForm.city ? '-- اختر المدينة / المنطقة --' : '-- اختر المحافظة أولاً --'}
+                  </option>
+                  {getCitiesForGovernorate(checkoutForm.city).map((districtName) => (
+                    <option key={districtName} value={districtName}>
+                      {districtName}
+                    </option>
                   ))}
                 </select>
               </div>

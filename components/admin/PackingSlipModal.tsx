@@ -105,7 +105,9 @@ export default function PackingSlipModal({
             </div>
             <div>
               <span className="text-slate-500 font-bold block text-[10px]">شركة الشحن:</span>
-              <span className="font-bold text-blue-800">بوسطة (Bosta)</span>
+              <span className="font-bold text-blue-800">
+                {order.shippingInfo?.courier === 'Wasla' ? 'وصلة (Wasla)' : 'بوسطة (Bosta)'}
+              </span>
             </div>
             <div>
               <span className="text-slate-500 font-bold block text-[10px]">رقم الشحنة (Tracking):</span>
