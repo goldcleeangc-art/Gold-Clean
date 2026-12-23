@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, collection, setDoc, serverTimestamp } from 'firebase/firestore';
-import { routeAndCreateDelivery, isWaslaTargetAddress } from '@/lib/wasla';
+import { createBostaDelivery } from '@/lib/bosta';
+import { sendOrderConfirmationWhatsApp } from '@/lib/whatsapp';
 import { 
   calculateShipping, 
   sanitizeEgyptianPhone, 
@@ -299,12 +300,11 @@ export async function POST(req: NextRequest) {
     const itemsSummary = formatOrderItemsForShipping(physicalItems, 200);
     const totalPhysicalQuantity = physicalItems.reduce((sum, it) => sum + it.quantity, 0);
 
-    // 7. Transmit to Shipping Logistics API (Wasla for October/Zayed, Bosta otherwise)
+    // 7. Transmit to Shipping Logistics API (Bosta for all areas)
     let shippingInfoData: ShippingInfo | undefined = undefined;
-    const expectedCourier = isWaslaTargetAddress(customerCity, customerAddress) ? 'Wasla' : 'Bosta';
 
     try {
-      const deliveryResult = await routeAndCreateDelivery({
+      const deliveryResult = await createBostaDelivery({
         orderId: generatedOrderId,
         customerName: customerName.trim(),
         customerPhone: cleanPhone,
@@ -323,22 +323,42 @@ export async function POST(req: NextRequest) {
           billCode: tracking,
           trackingNumber: tracking,
           deliveryId: deliveryResult.deliveryId || tracking,
-          courier: deliveryResult.courier,
+          courier: 'Bosta',
           status: deliveryResult.state || 'created',
           txlogisticId: generatedOrderId,
           syncedAt: new Date().toISOString()
         };
       }
     } catch (shippingErr: any) {
-      console.warn(`${expectedCourier} initial delivery creation fallback:`, shippingErr?.message || shippingErr);
+      console.warn('Bosta initial delivery creation fallback:', shippingErr?.message || shippingErr);
       shippingInfoData = {
-        courier: expectedCourier,
-        error: shippingErr?.message || `خطأ أثناء الربط الأولي بشركة ${expectedCourier === 'Wasla' ? 'وصلة' : 'بوسطة'}، يمكن المزامنة لاحقاً من لوحة الإدارة`,
+        courier: 'Bosta',
+        error: shippingErr?.message || 'خطأ أثناء الربط الأولي بشركة بوسطة، يمكن المزامنة لاحقاً من لوحة الإدارة',
         lastAttemptAt: new Date().toISOString()
       };
     }
 
-    // 8. Construct Final Safe Order Record
+    // 8. Send automatic WhatsApp order confirmation via Meta Cloud API (non-blocking)
+    const whatsappConfirmation = await sendOrderConfirmationWhatsApp({
+      orderId: generatedOrderId,
+      customerName: customerName.trim(),
+      customerPhone: cleanPhone,
+      customerCity: customerCity.trim(),
+      customerAddress: customerAddress.trim(),
+      totalPrice: verifiedGrandTotal,
+      items: verifiedOrderItems.map(it => ({
+        productName: it.productName,
+        quantity: it.quantity
+      })),
+      trackingNumber: shippingInfoData?.trackingNumber,
+      courier: shippingInfoData?.courier
+    });
+
+    if (whatsappConfirmation.status === 'failed') {
+      console.warn('WhatsApp order confirmation failed:', whatsappConfirmation.error);
+    }
+
+    // 9. Construct Final Safe Order Record
     const orderPayload: Order = {
       customerName: customerName.trim(),
       customerPhone: cleanPhone,
@@ -364,10 +384,11 @@ export async function POST(req: NextRequest) {
       createdAt: serverTimestamp(),
       userId: userId || 'guest',
       customerEmail: guestEmail,
-      ...(shippingInfoData ? { shippingInfo: shippingInfoData } : {})
+      ...(shippingInfoData ? { shippingInfo: shippingInfoData } : {}),
+      whatsappConfirmation
     };
 
-    // 9. Persist to Firestore from the secure server environment
+    // 10. Persist to Firestore from the secure server environment
     await setDoc(orderDocRef, orderPayload);
 
     return NextResponse.json({

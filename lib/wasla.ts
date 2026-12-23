@@ -676,37 +676,12 @@ export interface RoutedDeliveryResult extends BostaDeliveryResult {
 }
 
 /**
- * Routes an order to Wasla if the address is in 6th of October or Sheikh Zayed
- * (and Wasla is configured), falling back to Bosta if Wasla does not serve
- * the specific address (error codes 9100, 3001, 3002, 3003).
+ * Wasla routing is disabled. All new deliveries are routed directly to Bosta.
+ * Existing Wasla shipments remain trackable/printable via trackWaslaShipment & getWaslaAWB.
  */
 export async function routeAndCreateDelivery(
   params: CreateBostaDeliveryParams & { forceRecreate?: boolean }
 ): Promise<RoutedDeliveryResult> {
-  const isWaslaArea = isWaslaTargetAddress(params.customerCity, params.customerAddress);
-
-  if (isWaslaArea) {
-    if (isWaslaConfigured()) {
-      try {
-        const res = await createWaslaDelivery(params);
-        return { ...res, courier: 'Wasla' };
-      } catch (err) {
-        if (err instanceof WaslaUnservedAddressError) {
-          console.warn(
-            `Wasla does not serve this address (code ${err.code}), falling back to Bosta:`,
-            err.message
-          );
-        } else {
-          throw err;
-        }
-      }
-    } else {
-      console.warn(
-        'Order matched October/Zayed for Wasla, but WASLA_API_KEY is not configured; falling back to Bosta.'
-      );
-    }
-  }
-
   const bostaRes = await createBostaDelivery(params);
   return { ...bostaRes, courier: 'Bosta' };
 }

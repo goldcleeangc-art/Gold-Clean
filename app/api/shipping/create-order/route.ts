@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
-import { routeAndCreateDelivery, isWaslaTargetAddress } from '@/lib/wasla';
+import { createBostaDelivery } from '@/lib/bosta';
 import { sanitizeEgyptianPhone, formatOrderItemsForShipping } from '@/lib/shipping';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { verifyManagerAuth } from '@/lib/auth-server';
@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
 
     // Prevent duplicate orders in shipping courier:
     if (existingCode && !forceRecreate) {
-      const existingCourier = body.courier || (isWaslaTargetAddress(customerCity, customerAddress) ? 'Wasla' : 'Bosta');
+      const existingCourier = body.courier || 'Bosta';
       const courierAr = existingCourier === 'Wasla' ? 'وصلة' : 'بوسطة';
       return NextResponse.json({
         success: true,
@@ -201,8 +201,8 @@ export async function POST(req: NextRequest) {
     // Build clean, structured Name and Quantity summary for Bosta & Workers: e.g. "• عدد (3): المنظف الشامل\n• عدد (1): معطر ملابس 3 لتر"
     const itemsSummary = formatOrderItemsForShipping(finalPhysicalItems, 200);
 
-    // Submit to Wasla (for October / Zayed) or Bosta API
-    const deliveryResult = await routeAndCreateDelivery({
+    // Submit all new shipments to Bosta API (Wasla routing disabled)
+    const deliveryResult = await createBostaDelivery({
       orderId: sanitizedOrderId,
       customerName,
       customerPhone,
@@ -216,16 +216,14 @@ export async function POST(req: NextRequest) {
       forceRecreate: Boolean(forceRecreate)
     });
 
-    const courierAr = deliveryResult.courier === 'Wasla' ? 'وصلة' : 'بوسطة';
-
     return NextResponse.json({
       success: true,
       trackingNumber: deliveryResult.trackingNumber,
       deliveryId: deliveryResult.deliveryId,
       billCode: deliveryResult.trackingNumber, // Interoperability with billCode
       state: deliveryResult.state,
-      courier: deliveryResult.courier,
-      message: deliveryResult.message || `تم إنشاء الشحنة بنجاح لدى شركة ${courierAr}`
+      courier: 'Bosta',
+      message: deliveryResult.message || 'تم إنشاء الشحنة بنجاح لدى شركة بوسطة'
     });
   } catch (error: any) {
     console.error('Error creating shipping delivery:', error);
