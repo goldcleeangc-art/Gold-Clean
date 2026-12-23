@@ -212,8 +212,7 @@ export async function POST(req: NextRequest) {
       notes,
       totalPrice: Number(totalPrice) || 0,
       itemsCount: totalItemQuantity,
-      itemsDescription: itemsSummary,
-      forceRecreate: Boolean(forceRecreate)
+      itemsDescription: itemsSummary
     });
 
     return NextResponse.json({
