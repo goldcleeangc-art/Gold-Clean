@@ -125,6 +125,16 @@ export interface ShippingInfo {
   skuUpdatedSummary?: string;
 }
 
+export interface WhatsAppConfirmationInfo {
+  status: 'sent' | 'failed' | 'skipped';
+  to?: string;
+  messageId?: string;
+  templateName?: string;
+  sentAt?: string;
+  lastAttemptAt?: string;
+  error?: string;
+}
+
 export interface OrderItem {
   productId: string;
   productName: string;
@@ -159,6 +169,7 @@ export interface Order {
   userId?: string;
   customerEmail?: string;
   shippingInfo?: ShippingInfo;
+  whatsappConfirmation?: WhatsAppConfirmationInfo;
 }
 
 export const ADMIN_EMAILS = [
