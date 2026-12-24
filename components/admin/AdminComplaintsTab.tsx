@@ -80,6 +80,57 @@ export default function AdminComplaintsTab({
   const [complaintToDelete, setComplaintToDelete] = useState<Complaint | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
+  // Sync existing complaints to external OMS
+  const [isSyncingToOms, setIsSyncingToOms] = useState<boolean>(false);
+  const [omsSyncMessage, setOmsSyncMessage] = useState<string | null>(null);
+
+  const handleSyncAllToOms = async () => {
+    if (complaints.length === 0 || isSyncingToOms) return;
+    setIsSyncingToOms(true);
+    setOmsSyncMessage(null);
+    let synced = 0;
+    let failed = 0;
+
+    for (const c of complaints) {
+      try {
+        const res = await fetch('/api/complaints/sync-to-oms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firestoreId: c.id || '',
+            complaintNumber: c.complaintNumber,
+            customerName: c.customerName,
+            customerPhone: c.customerPhone,
+            customerEmail: c.customerEmail || '',
+            orderId: c.orderId || '',
+            category: c.category || 'other',
+            priority: c.priority || 'normal',
+            subject: c.subject,
+            details: c.details,
+            status: c.status || 'pending',
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data.ok) synced++;
+          else failed++;
+        } else {
+          failed++;
+        }
+      } catch {
+        failed++;
+      }
+    }
+
+    setIsSyncingToOms(false);
+    setOmsSyncMessage(
+      failed === 0
+        ? `تمت مزامنة ${synced} شكوى مع السيستم بنجاح`
+        : `تمت مزامنة ${synced} شكوى، وفشلت ${failed} شكوى`
+    );
+    setTimeout(() => setOmsSyncMessage(null), 6000);
+  };
+
   // Real-time listener for complaints
   useEffect(() => {
     setLoading(true);
@@ -254,12 +305,31 @@ export default function AdminComplaintsTab({
           </p>
         </div>
 
-        {replySuccessMsg && (
-          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>{replySuccessMsg}</span>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSyncAllToOms}
+            disabled={isSyncingToOms || complaints.length === 0}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncingToOms ? 'animate-spin' : ''}`} />
+            <span>{isSyncingToOms ? 'جاري المزامنة...' : `مزامنة الكل للسيستم (${complaints.length})`}</span>
+          </button>
+
+          {omsSyncMessage && (
+            <div className="bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-blue-600" />
+              <span>{omsSyncMessage}</span>
+            </div>
+          )}
+
+          {replySuccessMsg && (
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>{replySuccessMsg}</span>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* KPI Stats Grid */}
