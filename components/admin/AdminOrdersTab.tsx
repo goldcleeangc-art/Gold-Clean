@@ -21,8 +21,11 @@ import {
   ChevronLeft, 
   ChevronsLeft, 
   Send, 
-  ClipboardList 
+  ClipboardList,
+  MessageCircle
 } from 'lucide-react';
+import { doc, updateDoc } from 'firebase/firestore';
+import { auth, db } from '../../lib/firebase';
 import { Order, Offer, Product, formatOrderDate } from '../../lib/types/store';
 import { cleanProductNameForWorkers, generateOrderPackingSlipText } from '../../lib/shipping';
 
@@ -142,6 +145,52 @@ export default function AdminOrdersTab({
   setOrderToDelete,
   handleDeleteOrder
 }: AdminOrdersTabProps) {
+  const [sendingWhatsappOrderId, setSendingWhatsappOrderId] = React.useState<string | null>(null);
+
+  const handleSendWhatsappConfirmation = async (ord: Order) => {
+    if (!ord.id) return;
+    setSendingWhatsappOrderId(ord.id);
+    try {
+      const token = await auth.currentUser?.getIdToken().catch(() => undefined);
+      const res = await fetch('/api/orders/whatsapp-confirm', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          orderId: ord.id,
+          customerName: ord.customerName,
+          customerPhone: ord.customerPhone,
+          customerCity: ord.customerCity,
+          customerAddress: ord.customerAddress,
+          totalPrice: ord.totalPrice,
+          items: ord.items,
+          trackingNumber: ord.shippingInfo?.trackingNumber || ord.shippingInfo?.billCode,
+          courier: ord.shippingInfo?.courier
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (data?.whatsappConfirmation) {
+        await updateDoc(doc(db, 'orders', ord.id), {
+          whatsappConfirmation: data.whatsappConfirmation
+        });
+      }
+
+      if (!res.ok || !data?.success) {
+        alert(data?.error || 'تعذر إرسال رسالة تأكيد واتساب.');
+      } else {
+        alert('تم إرسال رسالة تأكيد الطلب للعميل عبر واتساب بنجاح.');
+      }
+    } catch (err: any) {
+      console.error('Error resending WhatsApp confirmation:', err);
+      alert(err?.message || 'حدث خطأ أثناء إرسال رسالة واتساب.');
+    } finally {
+      setSendingWhatsappOrderId(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Header info */}
@@ -828,6 +877,58 @@ export default function AdminOrdersTab({
                     <span>⏳ الشحنة لم تُسجل على بوسطة بعد.</span>
                     <span className="text-[9px] text-slate-400">اضغط &quot;إرسال لشركة بوسطة&quot; لتوليد البوليصة فوراً</span>
                   </div>
+                )}
+              </div>
+
+              {/* WHATSAPP CONFIRMATION STATUS BOX */}
+              <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="font-bold text-xs text-slate-800">تأكيد واتساب للعميل:</span>
+                    {ord.whatsappConfirmation?.status === 'sent' ? (
+                      <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+                        <Check className="w-3 h-3 text-emerald-600" />
+                        <span>تم الإرسال</span>
+                      </span>
+                    ) : ord.whatsappConfirmation?.status === 'failed' ? (
+                      <span className="bg-rose-100 text-rose-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-rose-200 flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3 text-rose-600" />
+                        <span>فشل الإرسال</span>
+                      </span>
+                    ) : ord.whatsappConfirmation?.status === 'skipped' ? (
+                      <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200">
+                        غير مُفعّل بعد
+                      </span>
+                    ) : (
+                      <span className="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-200">
+                        لم يُرسل بعد
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSendWhatsappConfirmation(ord)}
+                    disabled={sendingWhatsappOrderId === ord.id}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] rounded-lg shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
+                    title="إرسال رسالة تأكيد الطلب للعميل عبر Meta WhatsApp Cloud API"
+                  >
+                    <MessageCircle className={`w-3 h-3 ${sendingWhatsappOrderId === ord.id ? 'animate-spin' : ''}`} />
+                    <span>
+                      {sendingWhatsappOrderId === ord.id
+                        ? 'جاري الإرسال...'
+                        : ord.whatsappConfirmation?.status === 'sent'
+                          ? 'إعادة إرسال واتساب'
+                          : 'إرسال تأكيد واتساب'}
+                    </span>
+                  </button>
+                </div>
+
+                {ord.whatsappConfirmation?.status !== 'sent' && ord.whatsappConfirmation?.error && (
+                  <p className="text-[10px] text-rose-700 bg-rose-50 border border-rose-200/80 px-2.5 py-1.5 rounded-lg leading-relaxed">
+                    {ord.whatsappConfirmation.error}
+                  </p>
                 )}
               </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check } from 'lucide-react';
 import { Product } from '../lib/types/store';
@@ -12,22 +13,24 @@ import { useCart } from '../hooks/useCart';
 import { useOrdersAndCheckout } from '../hooks/useOrdersAndCheckout';
 import { useUrlSync } from '../hooks/useUrlSync';
 
-// Specialized Components
+// Specialized Components (always visible on initial load)
 import Navbar from '../components/layout/Navbar';
 import MobileBottomNav from '../components/layout/MobileBottomNav';
 import Footer from '../components/layout/Footer';
 import HomeView from '../components/store/HomeView';
-import ProductsView from '../components/store/ProductsView';
-import OffersView from '../components/store/OffersView';
-import WhiteFridayView from '../components/store/WhiteFridayView';
-import AboutView from '../components/store/AboutView';
-import ComplaintsSection from '../components/store/ComplaintsSection';
-import CartDrawer from '../components/cart/CartDrawer';
-import CheckoutModal from '../components/cart/CheckoutModal';
-import FlyToCartParticles from '../components/cart/FlyToCartParticles';
-import ProductDetailsModal from '../components/modals/ProductDetailsModal';
-import AuthModal from '../components/modals/AuthModal';
-import OrderTrackerModal from '../components/modals/OrderTrackerModal';
+
+// Lazy-loaded Views & Modals (code-split from initial bundle)
+const ProductsView = dynamic(() => import('../components/store/ProductsView'));
+const OffersView = dynamic(() => import('../components/store/OffersView'));
+const WhiteFridayView = dynamic(() => import('../components/store/WhiteFridayView'));
+const AboutView = dynamic(() => import('../components/store/AboutView'));
+const ComplaintsSection = dynamic(() => import('../components/store/ComplaintsSection'));
+const CartDrawer = dynamic(() => import('../components/cart/CartDrawer'), { ssr: false });
+const CheckoutModal = dynamic(() => import('../components/cart/CheckoutModal'), { ssr: false });
+const FlyToCartParticles = dynamic(() => import('../components/cart/FlyToCartParticles'), { ssr: false });
+const ProductDetailsModal = dynamic(() => import('../components/modals/ProductDetailsModal'), { ssr: false });
+const AuthModal = dynamic(() => import('../components/modals/AuthModal'), { ssr: false });
+const OrderTrackerModal = dynamic(() => import('../components/modals/OrderTrackerModal'), { ssr: false });
 
 export default function StorePage() {
   // 1. Navigation & Filter UI States

@@ -1,0 +1,172 @@
+# برومبت ربط موقع Django + PostgreSQL بشركة الشحن بوسطة (Bosta API v2)
+
+أريد تنفيذ ربط كامل بين نظام الطلبات في موقعي المبني بـ **Django** وقاعدة بيانات **PostgreSQL** وبين شركة الشحن **بوسطة (Bosta)** عبر **Bosta API v2**، بحيث عندما يقوم أي موظف بتسجيل أوردر جديد (أو تأكيده)، يتم إرسال الأوردر تلقائياً وتسجيله على حساب بوسطة، وحفظ رقم الشحنة (`tracking_number`) ومعرّف الشحنة (`bosta_delivery_id`) في قاعدة البيانات.
+
+نفّذ كل التعامل مع Bosta API على السيرفر (Backend فقط) ولا تكشف أي مفاتيح أو بيانات دخول في الواجهة الأمامية.
+
+---
+
+## 1. متغيرات البيئة والإعدادات (`settings.py` & `.env`)
+أضف الإعدادات التالية في `.env` واقرأها في `settings.py`:
+- `BOSTA_BASE_URL` (الافتراضي: `https://app.bosta.co`)
+- `BOSTA_API_KEY` (مفتاح الـ API من لوحة تحكم بوسطة — المفضل)
+- `BOSTA_EMAIL` و `BOSTA_PASSWORD` (كبديل في حال عدم توفر `BOSTA_API_KEY`)
+- `BOSTA_BUSINESS_LOCATION_ID` (اختياري: معرّف مخزن الاستلام)
+
+استخدم مكتبة `requests` أو `httpx` للتواصل مع بوسطة، واستخدم `django.core.cache.cache` لتخزين التوكن ومناطق الشحن وموقع الاستلام مؤقتاً (Caching).
+
+---
+
+## 2. تعديلات قاعدة البيانات (PostgreSQL - `models.py`)
+في موديل الطلب (`Order`)، تأكد من وجود الحقول التالية (مع عمل Migration):
+- `tracking_number = models.CharField(max_length=100, blank=True, null=True, db_index=True)`
+- `bosta_delivery_id = models.CharField(max_length=100, blank=True, null=True)`
+- `courier = models.CharField(max_length=50, default="Bosta")`
+- `shipping_status = models.CharField(max_length=100, blank=True, null=True)`
+- `shipping_sync_status = models.CharField(max_length=20, choices=[("pending", "Pending"), ("synced", "Synced"), ("failed", "Failed")], default="pending")`
+- `shipping_sync_error = models.TextField(blank=True, null=True)`
+- `shipping_synced_at = models.DateTimeField(blank=True, null=True)`
+
+---
+
+## 3. طبقة الخدمة (Service Layer: `services/bosta.py`)
+أنشئ موديول مخصص للتعامل مع بوسطة يحتوي على الدوال التالية:
+
+### أ. المصادقة (`get_bosta_auth_headers()`)
+- إذا كان `BOSTA_API_KEY` موجوداً:
+  - أرجع الهيدرز:
+    ```python
+    {
+        "Authorization": settings.BOSTA_API_KEY.strip(),
+        "Content-Type": "application/json",
+        "X-Requested-By": "Django-Store",
+    }
+    ```
+  - **ملاحظة مهمة:** بوسطة تستخدم التوكن/المفتاح مباشرة في `Authorization` **بدون** كلمة `Bearer`.
+- إذا لم يوجد `BOSTA_API_KEY`:
+  - ابحث في `django.core.cache` عن `bosta_auth_token`.
+  - إذا لم يكن موجوداً، أرسل `POST {BOSTA_BASE_URL}/api/v2/users/login` مع `{"email": ..., "password": ...}`.
+  - استخرج التوكن من `response.json()["data"]["token"]` أو `response.json()["token"]`.
+  - خزّنه في الكاش لمدة 6 ساعات، ثم أرجعه في هيدر `Authorization`.
+
+### ب. جلب مخزن الاستلام (`resolve_business_location_id()`)
+- خزّن النتيجة في الكاش لمدة 12 ساعة (`bosta_pickup_location_id`).
+- استدعِ `GET {BOSTA_BASE_URL}/api/v0/pickup-locations` (بحد أقصى timeout 6 ثوانٍ).
+- إذا رجعت قائمة فارغة، جرّب `GET {BOSTA_BASE_URL}/api/v2/pickup-locations`.
+- إذا كان `BOSTA_BUSINESS_LOCATION_ID` موجوداً ومطابقاً لأحد المواقع، استخدمه؛ وإلا اختر الموقع الذي يحتوي على `isDefault` أو `default` أو `isPrimary` أو `isDefaultLocation`، أو أول موقع في القائمة.
+
+### ج. تنظيف رقم الهاتف والنص العربي
+- **تحويل الأرقام العربية إلى إنجليزية:** حوّل `٠-٩` و `۰-۹` إلى `0-9`.
+- **تنظيف رقم الهاتف المصري:** استخرج الأرقام فقط، وتأكد من تنسيقه ليكون بصيغة مصرية صالحة مثل `01xxxxxxxxx` (مثلاً إذا بدأ بـ `201` أو `+201` حوّله إلى `01...`).
+- **تطبيع النص العربي (`normalize_arabic_text`):** أزل التشكيل، وحوّل `أ إ آ` إلى `ا`، و `ة` إلى `ه`، و `ى` إلى `ي` لتسهيل مطابقة أسماء المحافظات والمناطق.
+
+### د. مطابقة المحافظة والمنطقة (`City` & `District`)
+استخدم الجدول التالي لمطابقة اسم المحافظة مع كود بوسطة (`code`) ومعرّفها (`city_id`) والمنطقة الافتراضية (`default_district`):
+
+| المحافظة | Code | City ID | Default District ID | Default District Name |
+|---|---|---|---|---|
+| القاهرة | EG-01 | FceDyHXwpSYYF9zGW | KV9fhG8LRCU | Downtown Cairo |
+| الجيزة | EG-25 | 0064Qb0OgcA | pNtaVaw0Ng | New Giza |
+| الإسكندرية | EG-02 | Jrb6X6ucjiYgMP4T7 | zoJP71_5Ca1 | Abu Yousef |
+| الساحل الشمالي | EG-03 | 2hGtNLfRgqGrJjnW9 | hNaNaHxOnC9D | Kilo 102-Row Marina Village |
+| البحيرة | EG-04 | g3GchTSmCgR2JynsJ | EDNt_rmL5B | Markaz Kafr ElDawar |
+| الدقهلية | EG-05 | RrDhS8YYsXAwZ9Zfo | oB75rIF334- | ElHafir w ElAmal |
+| القليوبية | EG-06 | yp3atroeTwnyiBNKE | IzSqkmeUlJ | Benha |
+| الغربية | EG-07 | K3RwC677J8kJytdZD | 67isVHr3M8t | ElMahala ElKobra Center |
+| كفر الشيخ | EG-08 | ByP7rFCjL6XzF6j4S | FbKbOMG2T2i | Kafr ElSheikh |
+| المنوفية | EG-09 | ruBSjGBDX9wpRa3cc | UNMFP-3KCSj | ElSadat (Monufia) |
+| الشرقية | EG-10 | 6ExcoGbpYHnggP8JD | 1Y1QtXKWXDa | Zakazik Center |
+| الإسماعيلية | EG-11 | PJqNriLtFtx2cfkKP | vroLjP8YY | Isamilia Center |
+| السويس | EG-12 | PickurJ5uJZ9rDTHW | LS06gEqmz09A | Hai Eswees |
+| بورسعيد | EG-13 | skFtf6ZmKo8kBEBDK | qO4ilVPaT8 | ElManasrah |
+| دمياط | EG-14 | qoZvYcZ8Cqji4pGp5 | GR9gktcF5n | Damietta |
+| الفيوم | EG-15 | BW5MiNxEirB7tuz2y | WW0EFPxOAqk | ElFayoum ElGadida |
+| بني سويف | EG-16 | LzbbvTzZ7D2CgE2PL | nfBeyBeQsR8 | Beni Suef |
+| أسيوط | EG-17 | 7mDPAohM3ArSZmWTm | q666sjR_3XO | Asyut |
+| سوهاج | EG-18 | n3EENg2adhuR9xBZK | -jXZ1r_Nr1i | Markaz Akhmim |
+| المنيا | EG-19 | si6eLnKjXqTFTMBj9 | sCvZCt5FL9m | ElMinya |
+| قنا | EG-20 | vfTHTes3uGjAszgtg | fLXDk3zBk2 | Qena |
+| أسوان | EG-21 | kLvZ5JY6LJPL5chzN | f-yQ-51BV | Aswan Center |
+| الأقصر | EG-22 | wgYEdH2WMzxGE2Ztp | CJO76x72b9- | Luxor |
+| البحر الأحمر | EG-23 | r5TscLCNSjR2GimxQ | fXt0YGPatGVJ | El Kawthar |
+| الوادي الجديد | EG-24 | w4yDVHVJWqa4HpbzA | -gFKRSDhig7 | Markaz Baris |
+| جنوب سيناء | EG-26 | nG_c44vHQht | oM-nJGjDy4 | Abu Rudeis |
+| شمال سيناء | EG-27 | ZuCaDAVQlPT | K1PCz745a1l | ElArish |
+| مطروح | EG-28 | KBpGiRZJMIx | EOy6GalfgW | K 144 to K 295 towards Matrouh |
+
+**المطابقة الديناميكية للمنطقة (`resolve_bosta_district`):**
+1. اجلب قائمة المناطق للمحافظة من الكاش أو من:
+   `GET {BOSTA_BASE_URL}/api/v2/cities/{city_id}/districts`
+2. ابحث في نص عنوان العميل (بعد تطبيع النص العربي) عن تطابق مع `districtOtherName` أو `districtName` أو `zoneOtherName`.
+3. إذا لم تجد تطابقاً أو فشل الطلب، استخدم المنطقة الافتراضية (`Default District`) الخاصة بالمحافظة من الجدول أعلاه.
+
+### هـ. إنشاء الشحنة (`create_bosta_delivery(order)`)
+أرسل طلب `POST {BOSTA_BASE_URL}/api/v2/deliveries?apiVersion=1` بالـ JSON التالي:
+
+```python
+payload = {
+    "type": 10,  # 10 = Standard / Forward Delivery
+    "specs": {
+        "packageType": "Parcel",
+        "size": "SMALL",
+        "packageDetails": {
+            "itemsCount": max(1, total_items_count),
+            "description": items_summary[:200],  # ملخص المنتجات والكميات بحد أقصى 200 حرف
+        },
+    },
+    "cod": max(0, round(float(order.total_price))),  # المبلغ المطلوب تحصيله
+    "dropOffAddress": {
+        "firstLine": address_line,  # يجب أن لا يقل عن 5 حروف!
+        "city": city_code,          # مثل "EG-01"
+        "cityId": resolved_district["cityId"],
+        "districtId": resolved_district["districtId"],
+        "districtName": resolved_district["districtName"],
+    },
+    "businessReference": clean_order_id[:50],  # حروف وأرقام و - _ فقط
+    "receiver": {
+        "firstName": first_name[:40],
+        "lastName": last_name[:40],  # لو الاسم من كلمة واحدة، كرر الاسم الأول
+        "phone": clean_phone,
+        # "email": order.customer_email (اختياري إذا كان متاحاً)
+    },
+    "notes": delivery_notes[:250],
+    "businessLocationId": active_location_id,  # أضفه إذا توفر
+}
+```
+
+- **قراءة الاستجابة:**
+  - `data = response.json().get("data") or response.json()`
+  - `tracking_number = str(data.get("trackingNumber") or "").strip()`
+  - `delivery_id = str(data.get("_id") or data.get("id") or "").strip()`
+  - `state = data.get("state") or "Pickup requested"`
+
+---
+
+## 4. سيناريو تسجيل الأوردر من الموظفين (Workflow & Idempotency)
+1. **منع التكرار (Idempotency):**
+   - قبل الإرسال لبوسطة، استخدم `transaction.atomic()` و `Order.objects.select_for_update().get(id=order_id)` وتحقق: إذا كان `order.tracking_number` موجوداً بالفعل، أرجع النتيجة الحالية ولا تنشئ شحنة جديدة.
+2. **التشغيل التلقائي عند تسجيل الموظف للأوردر:**
+   - في الـ View / API الخاص بإنشاء أو تأكيد الأوردر بواسطة الموظف:
+     - احفظ الأوردر أولاً في PostgreSQL داخل `transaction.atomic()`.
+     - استدعِ دالة المزامنة مع بوسطة بعد حفظ قاعدة البيانات (أو عبر `transaction.on_commit`).
+     - عند النجاح: حدّث الحقول `tracking_number`, `bosta_delivery_id`, `shipping_status`, `shipping_sync_status="synced"`, `shipping_sync_error=None`, `shipping_synced_at=timezone.now()`.
+     - عند الفشل (مثلاً انقطاع الإنترنت أو خطأ من بوسطة): لا تحذف الأوردر من قاعدة البيانات! بل احفظ `shipping_sync_status="failed"` و `shipping_sync_error=str(e)` وأظهر تنبيهاً للموظف.
+3. **إعادة المحاولة (Retry Endpoint / Admin Action):**
+   - أنشئ Endpoint أو Action في لوحة التحكم للموظفين لإعادة إرسال الأوردرات التي حالتها `shipping_sync_status="failed"` إلى بوسطة (مع التحقق دائماً من عدم وجود `tracking_number` لمنع التكرار).
+
+---
+
+## 5. نقاط نهاية إضافية (اختيارية ومفيدة للموظفين)
+1. **تتبع الشحنة:**
+   - `GET {BOSTA_BASE_URL}/api/v2/deliveries/{tracking_number}/tracking`
+2. **طباعة بوليصة الشحن (AWB PDF):**
+   - `GET {BOSTA_BASE_URL}/api/v2/deliveries/awb/{delivery_id}`
+   - إذا أرجعت بوسطة `data` كـ Base64 string، فكّه وأرجعه كـ `HttpResponse(pdf_bytes, content_type="application/pdf")`، وإذا أرجعت `url` اعمل Redirect له.
+
+---
+
+## المطلوب منك الآن:
+1. افحص هيكل مشروع Django الحالي (الـ apps وموديل الأوردرات و Views الموظفين).
+2. أضف الحقول المطلوبة لموديل الأوردر وأنشئ الـ Migration.
+3. أنشئ موديول `services/bosta.py` بكل الدوال المذكورة أعلاه.
+4. اربط تسجيل أوردر الموظف بإرسال الشحنة تلقائياً لبوسطة مع معالجة الأخطاء ومنع التكرار، وأضف زر/Endpoint لإعادة المحاولة وطباعة البوليصة.

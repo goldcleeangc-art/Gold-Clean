@@ -128,6 +128,13 @@ export default function CheckoutModal({
                   </div>
                 )}
 
+                {successOrder.whatsappConfirmation?.status === 'sent' && (
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 flex items-center gap-2 text-emerald-800 text-[11px] font-bold">
+                    <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>تم إرسال رسالة تأكيد بتفاصيل طلبك إلى رقمك على واتساب بنجاح.</span>
+                  </div>
+                )}
+
                 <p><strong>اسم العميل:</strong> {successOrder.customerName}</p>
                 <p><strong>المحافظة والمدينة:</strong> {successOrder.customerCity} {successOrder.shippingZone ? `(${successOrder.shippingZone})` : ''}</p>
                 <p><strong>العنوان بالتفصيل:</strong> {successOrder.customerAddress}</p>

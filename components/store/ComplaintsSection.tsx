@@ -245,6 +245,27 @@ export default function ComplaintsSection({
 
       const docRef = await addDoc(collection(db, 'complaints'), payload);
 
+      // Forward the complaint to the external Order Management System (non-blocking)
+      fetch('/api/complaints/sync-to-oms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firestoreId: docRef.id,
+          complaintNumber,
+          customerName: cleanName,
+          customerPhone: cleanedPhone,
+          customerEmail: cleanEmail,
+          orderId: cleanOrderId,
+          category: selectedCategory,
+          priority: selectedPriority,
+          subject: cleanSubject,
+          details: cleanDetails,
+          status: 'pending',
+        }),
+      }).catch((err) => {
+        console.warn('OMS complaint sync failed:', err);
+      });
+
       // Save locally for guests
       if (!user) {
         try {
